@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Télécharge le dump BoardGameGeek publié par TidyTuesday (édition 2022-01-25) dans data/raw/.
+# Ancien dump BoardGameGeek figé (TidyTuesday 2022-01-25, sans poids) dans data/raw/.
+# Données à jour : python3 src/fetch_bgg.py (API XML BGG, jeton requis).
 # Données BGG : usage non commercial, citer BoardGameGeek comme source.
 set -euo pipefail
 cd "$(dirname "$0")/.."

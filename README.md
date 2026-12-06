@@ -15,8 +15,15 @@ L'interface est publiée sur GitHub Pages : https://hipzs.github.io/boardgame_af
 
 Python 3 avec `pandas`, `numpy`, `scipy`, `scikit-learn`. Les données brutes ne sont pas versionnées : elles se téléchargent puis se régénèrent. Seul l'export final `web/data/games.js` est versionné, pour GitHub Pages : le commiter après chaque nouvel export.
 
+`fetch_bgg.py` demande :
+
+- un **jeton d'application BGG** (https://boardgamegeek.com/applications), seul dans `~/.bgg_token` ou dans la variable `BGG_TOKEN` ;
+- la **liste des jeux** : dump officiel https://boardgamegeek.com/data_dumps/bg_ranks (connecté à BGG), dézippé en `data/raw/boardgames_ranks.csv`.
+
+Il garde les jeux de base d'au moins 30 avis, écrit `details.csv`, `ratings.csv` et `weights.csv` (poids = complexité), et reprend où il s'était arrêté s'il est relancé. L'ancien dump figé (TidyTuesday 2022-01-25, sans poids) reste disponible : `bash src/download_data.sh`.
+
 ```bash
-bash src/download_data.sh          # dump BGG (TidyTuesday 2022-01-25) -> data/raw/
+python3 src/fetch_bgg.py           # données BGG à jour via l'API XML (jeton requis, ≈ 1 h 30) -> data/raw/
 python3 src/build_matrix.py        # matrice jeux x mécaniques -> data/processed/
 python3 src/build_map.py           # 4 cartes 2D t-SNE, une par attribut (≈ 1 min) -> data/processed/map_xy.csv
 python3 src/export_web.py          # attributs, NPMI, descriptions -> web/data/games.js
@@ -67,4 +74,4 @@ Les **données** (`web/data/games.js` et tout ce qui dérive du dump BGG) ne son
 
 ## Source et licence des données
 
-Données BoardGameGeek via [TidyTuesday 2022-01-25](https://github.com/rfordatascience/tidytuesday/tree/master/data/2022/2022-01-25). Usage non commercial ; BoardGameGeek doit être cité comme source.
+Données BoardGameGeek, téléchargées via l'[API XML de BGG](https://boardgamegeek.com/wiki/page/BGG_XML_API) (version publiée : décembre 2026 ; avant : [TidyTuesday 2022-01-25](https://github.com/rfordatascience/tidytuesday/tree/master/data/2022/2022-01-25)). Usage non commercial ; BoardGameGeek doit être cité comme source.

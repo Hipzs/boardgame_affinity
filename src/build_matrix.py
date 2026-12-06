@@ -1,4 +1,4 @@
-"""Construit la matrice binaire jeux x mécaniques à partir du dump BGG (TidyTuesday 2022-01-25).
+"""Construit la matrice binaire jeux x mécaniques à partir des données BGG (src/fetch_bgg.py).
 
 Entrées : data/raw/details.csv, data/raw/ratings.csv
 Sorties (data/processed/) :

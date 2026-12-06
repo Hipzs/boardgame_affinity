@@ -19,7 +19,7 @@ un fichier .json lu par fetch() ne charge pas depuis file://.
          ds : début de la description (≤ 240 car.), xy : [[x, y] par carte de meta.map_keys] ou null
          t : durée (min), a : âge min., w : poids 1-5 ou null ; 0 ou null = inconnu
 
-Poids (complexité) : absent du dump TidyTuesday. Si data/raw/weights.csv existe (colonnes id, weight),
+Poids (complexité) : fourni par fetch_bgg.py (absent du dump TidyTuesday 2022). Si data/raw/weights.csv existe (colonnes id, weight),
 il est fusionné ; sinon w = null et le filtre de poids est désactivé dans l'interface.
 
 Usage : python3 src/export_web.py [--min-ratings 500]
@@ -223,6 +223,9 @@ def main():
 
     idf = {"mech": smoothed_idf(d["m"]), "cat": smoothed_idf(d["c"])}  # IDF sur tout le dump (~21k jeux)
 
+    spath = RAW / "SOURCE.txt"  # écrit par fetch_bgg.py ; absent = dump TidyTuesday
+    source = spath.read_text().strip() if spath.exists() else "BGG via TidyTuesday 2022-01-25"
+
     wpath = RAW / "weights.csv"
     weights = pd.read_csv(wpath).set_index("id")["weight"].to_dict() if wpath.exists() else {}
 
@@ -275,7 +278,7 @@ def main():
     data = {
         "meta": {"min_ratings": a.min_ratings, "min_support": MIN_SUPPORT, "has_weight": bool(weights),
                  "map_method": map_method, "map_keys": map_keys,
-                 "source": "BGG via TidyTuesday 2022-01-25", "generated": dt.date.today().isoformat()},
+                 "source": source, "generated": dt.date.today().isoformat()},
         "dict": dicts,
         "idf": {"mech": [round(idf["mech"].get(x, 0.0), 4) for x in dicts["mech"]],
                 "cat": [round(idf["cat"].get(x, 0.0), 4) for x in dicts["cat"]]},
