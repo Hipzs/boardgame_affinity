@@ -52,3 +52,28 @@ header.top {
   background: var(--accent);
   color: #fff;
 }
+
+/* --- Logo « Powered by BGG » (obligatoire pour une application publique de l'API XML BGG ; lien vers BGG) ---
+ * Sur la ligne du titre, pour ne pas faire passer les onglets à la ligne. */
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bgg-logo {
+  display: block;
+  flex: none;
+  line-height: 0;
+}
+.bgg-logo img {
+  height: 24px;
+  width: auto;
+}
+@media (max-width: 820px) {
+  .title-row {
+    gap: 10px;
+  }
+  .bgg-logo img {
+    height: 20px;
+  }
+}

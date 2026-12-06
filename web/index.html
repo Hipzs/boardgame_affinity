@@ -10,7 +10,15 @@
   <!-- Aide au survol : tout élément portant data-help affiche son texte dans #help (voir app.js, « Aide au survol »). -->
   <header class="top">
     <div>
-      <h1>Voisins de jeux de société</h1>
+      <div class="title-row">
+        <h1>Voisins de jeux de société</h1>
+        <a class="bgg-logo" href="https://boardgamegeek.com" target="_blank" rel="noopener" data-help="Données fournies par BoardGameGeek (API XML) : usage non commercial. Ouvre boardgamegeek.com.">
+          <picture>
+            <source srcset="img/powered-by-bgg-reversed-rgb.svg" media="(prefers-color-scheme: dark)">
+            <img src="img/powered-by-bgg-rgb.svg" alt="Powered by BGG" width="342" height="76">
+          </picture>
+        </a>
+      </div>
       <p class="sub">Ressemblance par mécaniques, thème, familles et description · données BoardGameGeek</p>
     </div>
     <nav class="tabs" aria-label="Pages">
