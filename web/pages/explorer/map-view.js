@@ -254,7 +254,7 @@ export function install(app) {
     }
     if (v !== "graph" && app.pick) app.endPick(); // la sélection ne se fait que sur le graphe
     state.view = v;
-    document.querySelectorAll(".view-btn").forEach((b) => {
+    document.querySelectorAll(".view-btn[data-view]").forEach((b) => {
       b.classList.toggle("on", /** @type {HTMLElement} */ (b).dataset.view === v);
       b.setAttribute("aria-pressed", String(/** @type {HTMLElement} */ (b).dataset.view === v));
     });
@@ -262,6 +262,7 @@ export function install(app) {
     $("#graph").toggleAttribute("hidden", v !== "graph");
     $("#map").toggleAttribute("hidden", v !== "map");
     $("#map-alpha-row").hidden = v !== "map";
+    $("#size-row").hidden = v !== "graph";
     $("#fam-btn").hidden = v !== "map";
     // la note écrite et les liens croisés n'existent que sur le graphe
     $("#show-rating").hidden = $("#cross").hidden = v !== "graph";

@@ -28,6 +28,7 @@ export function install(app) {
     $("#tau-out").textContent = `${Math.round(state.tau * 100)} %`;
     pressed("cross", state.cross);
     pressed("show-rating", state.showRating);
+    app.drawSizeButtons();
     pressed("color-rating", state.colorRating);
     $("#legend-rating").hidden = !state.colorRating;
     pressed("emoji", state.emoji);

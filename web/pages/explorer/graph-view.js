@@ -2,6 +2,7 @@
 import { BUDGET, MAX_NODES, worst } from "../../lib/bfs.js";
 import { METRICS } from "../../lib/metrics.js";
 import { $, escapeHtml } from "../../ui/html.js";
+import { nodeRadius, yearRank, SIZE_MODES, SIZE_INFO } from "../../lib/node-size.js";
 
 export function install(app) {
   const {
@@ -20,7 +21,7 @@ export function install(app) {
     key,
     expand,
   } = app;
-  Object.assign(app, { tipShow, tipHide, breakdown, nodeTip, render }); // fonctions : disponibles dès le début (hissées)
+  Object.assign(app, { tipShow, tipHide, breakdown, nodeTip, render, drawSizeButtons }); // fonctions : disponibles dès le début (hissées)
   // --- Rendu SVG ----------------------------------------------------------------------------
   const svg = d3.select("#graph");
   const root = svg.append("g");
@@ -38,11 +39,29 @@ export function install(app) {
   let sim = null;
   app.current = { parent: new Map() };
 
-  // ∝ log(nombre d'avis) ; rayon minimal de 11 px quand la note est écrite dans la bulle.
+  // Selon la bascule « Taille » (avis, poids, note, récent) ; rayon minimal de 11 px quand la note est écrite dans la bulle.
+  const Y_RANK = yearRank(N.map((g) => g.y));
   const radius = (i) => {
-    const r = 4 + 2.2 * Math.log10(Math.max(N[i].r, 10));
+    const r = nodeRadius(N[i], state.size, Y_RANK);
     return state.showRating ? Math.max(r, 11) : r;
   };
+  // Bascule « Taille » (même style que Graphe / Carte), visible sur le graphe seulement.
+  function drawSizeButtons() {
+    $("#size-row").innerHTML = SIZE_MODES.map(
+      (m) =>
+        `<button type="button" class="view-btn${state.size === m ? " on" : ""}" data-size="${m}" ` +
+        `aria-pressed="${state.size === m}" data-help="${escapeHtml(SIZE_INFO[m].help)}">${SIZE_INFO[m].label}</button>`,
+    ).join("");
+  }
+  drawSizeButtons();
+  $("#size-row").addEventListener("click", (e) => {
+    const b = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest("[data-size]"));
+    if (!b || b.dataset.size === state.size) return;
+    state.size = b.dataset.size;
+    drawSizeButtons();
+    app.hideHelp();
+    if (state.center >= 0) render();
+  });
   // Note moyenne BGG -> couleur (viridis, saturée en dehors de [5,5 ; 8,5]).
   const ratingColor = d3.scaleSequential(d3.interpolateViridis).domain([5.5, 8.5]).clamp(true);
   // Texte noir ou blanc selon la luminance du fond.

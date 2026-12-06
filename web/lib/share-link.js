@@ -4,6 +4,7 @@
 import { serializeUI, deserializeUI } from "./ui-persistence.js";
 import { KS, D_MAX } from "./bfs.js";
 import { METRIC_KEYS } from "./metrics.js";
+import { SIZE_MODES } from "./node-size.js";
 
 /** Séparateur entre l'identifiant BGG et l'état encodé. */
 export const SEP = "~";
@@ -75,6 +76,7 @@ export function encodeView({ state, sigInt, F }) {
     g: state.gems,
     gb: state.gemBeta,
     v: state.view,
+    sz: state.size === "r" ? undefined : state.size,
     sig: sigInt,
     sf: F.sigFilter,
     nf: F.noFranchise,
@@ -125,6 +127,7 @@ export function decodeView(share, F) {
     st[key] = !!o[short];
   if (METRIC_KEYS.includes(o.m)) st.metric = o.m;
   if (VIEWS.includes(o.v)) st.view = o.v;
+  st.size = SIZE_MODES.includes(o.sz) ? o.sz : "r";
   if (o.w && typeof o.w === "object") {
     /** @type {Record<string, number>} */
     const w = {};

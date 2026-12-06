@@ -33,6 +33,7 @@ test("aller-retour : réglages, signaux et filtres identiques (accents compris)"
     metric: "soft",
     wRaw: { m: 40, c: 30, f: 20, d: 10 },
     view: "map",
+    size: "w",
     cross: true,
     gems: false,
     gemBeta: 1.5,
@@ -56,6 +57,7 @@ test("aller-retour : réglages, signaux et filtres identiques (accents compris)"
   assert.equal(r.state.depth, 3);
   assert.equal(r.state.metric, "soft");
   assert.equal(r.state.view, "map");
+  assert.equal(r.state.size, "w");
   assert.equal(r.state.gems, false);
   assert.equal(r.state.tau, 0.25);
   assert.deepEqual(r.state.wRaw, { m: 40, c: 30, f: 20, d: 10 });
@@ -78,6 +80,7 @@ test("état par défaut : lien court ; décodage d'une chaîne illisible ou hors
   );
   const r = decodeView(bad, mkF());
   assert.ok(r);
+  assert.equal(r.state.size, "r", "taille absente ou inconnue : avis (défaut)");
   assert.equal(r.state.k, undefined);
   assert.equal(r.state.depth, 6);
   assert.equal(r.state.metric, undefined);

@@ -35,11 +35,24 @@
 #view-opts [hidden] {
   display: none;
 }
-#view-switch .view-btn {
+#view-switch .view-btn,
+#size-row .view-btn {
   background: var(--surface);
 }
-#view-switch .view-btn.on {
+#view-switch .view-btn.on,
+#size-row .view-btn.on {
   background: var(--accent);
+}
+/* Taille des bulles (avis, poids, note, récent) : sous Graphe / Carte ; en bas à droite sur mobile. */
+#size-row {
+  position: absolute;
+  top: 44px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+}
+#size-row[hidden] {
+  display: none;
 }
 #view-switch .msg {
   margin: 0;

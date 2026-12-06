@@ -56,6 +56,7 @@ export function createApp() {
     tau: 0,
     showRating: false,
     colorRating: false,
+    size: "r", // taille des bulles du graphe : r (avis), w (poids), av (note), y (récent) ; web/lib/node-size.js
     // Pondération : un curseur v_k ∈ [0, 100] par attribut, normalisé w_k = v_k / Σ v (au moins un v_k > 0).
     wRaw: { m: 100, c: 0, f: 0, d: 0 },
     metric: "cos",
