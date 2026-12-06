@@ -59,7 +59,7 @@ export function install(app) {
   });
 
   $("#reset").addEventListener("click", () => {
-    for (const id of ["f-kw", "pl-min", "pl-max", "t-min", "t-max", "age-max", "w-min", "w-max"])
+    for (const id of ["f-kw", "pl-min", "pl-max", "t-min", "t-max", "age-max", "y-min", "y-max"])
       $(`#${id}`).value = "";
     for (const k of Object.keys(TAG_KEYS)) {
       FS.tags[k].clear();
@@ -69,7 +69,7 @@ export function install(app) {
     app.setOpt("noReimpl", "no-reimpl", false);
     app.setOpt("noExpLine", "no-expline", false);
     $("#sig-filter").checked = FS.sigFilter = false;
-    for (const k of ["av", "b"]) {
+    for (const k of Object.keys(FS.rate)) {
       FS.rate[k].lo = FS.rate[k].min;
       FS.rate[k].hi = FS.rate[k].max;
       app.panel.rates.draw(k);

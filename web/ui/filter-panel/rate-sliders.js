@@ -1,8 +1,8 @@
 // @ts-check
-/* Curseurs de note (BGG et bayésienne) : intervalle [lo, hi] dans F.rate, pas de 0,1 (valeurs ×10 dans les <input range>).
+/* Curseurs de note (BGG et bayésienne) et de poids : intervalle [lo, hi] dans F.rate, pas de 0,1 (valeurs ×10 dans les <input range>).
  * Glisser la bande entre les poignées déplace tout l'intervalle. */
 import { createBandDrag } from "../dual-range.js";
-import { rateActive } from "../../lib/filters.js";
+import { rateActive, RATE_KEYS } from "../../lib/filters.js";
 
 /**
  * @param {any} F  FilterState
@@ -28,7 +28,7 @@ export function createRateSliders(F, { onChange, hideHelp, debounce = 150 }) {
     clearTimeout(timer);
     timer = setTimeout(onChange, debounce);
   };
-  for (const k of ["av", "b"]) {
+  for (const k of RATE_KEYS) {
     const R = F.rate[k];
     for (const end of ["lo", "hi"]) {
       const el = $(`#${k}-${end}`);
@@ -56,5 +56,5 @@ export function createRateSliders(F, { onChange, hideHelp, debounce = 150 }) {
     });
     draw(k);
   }
-  return { draw, drawAll: () => ["av", "b"].forEach(draw) };
+  return { draw, drawAll: () => RATE_KEYS.forEach(draw) };
 }

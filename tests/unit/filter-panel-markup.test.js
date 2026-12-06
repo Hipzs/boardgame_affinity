@@ -14,8 +14,8 @@ const COMMON = [
   "filters-sum",
   "weight-row",
 ];
-const RATES = ["av", "b"].flatMap((k) => [`${k}-out`, `${k}-int`, `${k}-lo`, `${k}-hi`]);
-const NUMS = ["pl-min", "pl-max", "t-min", "t-max", "age-max", "w-min", "w-max"];
+const RATES = ["av", "b", "w"].flatMap((k) => [`${k}-out`, `${k}-int`, `${k}-lo`, `${k}-hi`]);
+const NUMS = ["pl-min", "pl-max", "t-min", "t-max", "age-max", "y-min", "y-max"];
 const TAGS = ["f", "d", "ar", "pu"].flatMap((k) => [`tf-${k}`, `dl-${k}`]);
 const ids = (h) => [...h.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
 

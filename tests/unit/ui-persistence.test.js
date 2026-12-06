@@ -27,10 +27,10 @@ test("aller-retour : filtres, notes, nombres, modes, mots-clés", () => {
     "t-min": "",
     "t-max": "90.5",
     "age-max": "",
-    "w-min": "",
-    "w-max": "",
+    "y-min": "",
+    "y-max": "",
   });
-  assert.deepEqual(json.rate, { av: [6, 9], b: [3.5, 8] });
+  assert.deepEqual(json.rate, { av: [6, 9], b: [3.5, 8], w: [1, 5] });
   const G = mk();
   const r = deserializeUI(G, json, { sorts: ["name", "date"], has: (id) => id === 42 });
   assert.deepEqual([...G.req.m, ...G.ban.c, ...G.tags.ar, ...G.notTags.pu], [3, 4, 5, 6]);

@@ -2,6 +2,7 @@
 import { TAG_KEYS, TAG_NAMES } from "../../lib/dataset.js";
 import { $, escapeHtml as esc } from "../../ui/html.js";
 import { createFilterPanel } from "../../ui/filter-panel/filter-panel.js";
+import { RATE_NAMES } from "../../lib/filters.js";
 
 export function install(app) {
   const {
@@ -218,7 +219,7 @@ export function install(app) {
     $("#f-kw").value = "";
     Object.values(tags).forEach((x) => x.clear());
     Object.values(notTags).forEach((x) => x.clear());
-    for (const k of ["av", "b"]) {
+    for (const k of Object.keys(RATE)) {
       RATE[k].lo = RATE[k].min;
       RATE[k].hi = RATE[k].max;
       panel.rates.draw(k);
@@ -246,10 +247,7 @@ export function install(app) {
       for (const t of ban[k])
         add("Garder / exclure", `✕ ${D.dict[REQ[k].dict][t]} (${REQ[k].label})`, () => ban[k].delete(t), "ban");
     }
-    for (const [k, name] of [
-      ["av", "Note BGG"],
-      ["b", "Note bayésienne"],
-    ]) {
+    for (const [k, name] of Object.entries(RATE_NAMES)) {
       if (rateActive(k))
         add("Filtres", `${name} : ${fr(RATE[k].lo.toFixed(1))} à ${fr(RATE[k].hi.toFixed(1))}`, () => {
           RATE[k].lo = RATE[k].min;
@@ -274,6 +272,8 @@ export function install(app) {
     if (F["t-min"] !== null || F["t-max"] !== null)
       add("Filtres", `Durée : ${span(F["t-min"], F["t-max"], " min")}`, clearIds("t-min", "t-max"));
     if (F["age-max"] !== null) add("Filtres", `Âge ≤ ${F["age-max"]} ans`, clearIds("age-max"));
+    if (F["y-min"] !== null || F["y-max"] !== null)
+      add("Filtres", `Année : ${span(F["y-min"], F["y-max"])}`, clearIds("y-min", "y-max"));
     for (const k of Object.keys(TAG_KEYS))
       for (const t of tags[k])
         add(

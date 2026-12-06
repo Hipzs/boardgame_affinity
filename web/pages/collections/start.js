@@ -33,7 +33,7 @@ export function install(app) {
     }
     const r = deserializeUI(FS, st, { sorts: Object.keys(SORTS), has: (id) => COLL.has(id) });
     if (!r) return;
-    for (const k of ["av", "b"]) app.panel.rates.draw(k);
+    app.panel.rates.drawAll();
     NUM_IDS.forEach((id, j) => {
       $(`#${id}`).value = FS.nums[NUM_STATE[j]] ?? "";
     });

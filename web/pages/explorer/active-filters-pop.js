@@ -1,6 +1,7 @@
 /* Overlay des filtres actifs (survol du mot « Filtres »). */
 import { TAG_KEYS } from "../../lib/dataset.js";
 import { $, escapeHtml, fr } from "../../ui/html.js";
+import { RATE_NAMES } from "../../lib/filters.js";
 
 export function install(app) {
   const { D, N, ATTRS, ATTR_KEYS, sigInt, sigActive, state, FS } = app;
@@ -40,12 +41,9 @@ export function install(app) {
     if (F.nums.tMin !== null || F.nums.tMax !== null)
       add("Filtres", `Durée : ${span(F.nums.tMin, F.nums.tMax, " min")}`, clearIds("t-min", "t-max"));
     if (F.nums.ageMax !== null) add("Filtres", `Âge ≤ ${F.nums.ageMax} ans`, clearIds("age-max"));
-    if (F.nums.wMin !== null || F.nums.wMax !== null)
-      add("Filtres", `Poids : ${span(F.nums.wMin, F.nums.wMax)}`, clearIds("w-min", "w-max"));
-    for (const [k, name] of [
-      ["av", "Note BGG"],
-      ["b", "Note bayésienne"],
-    ]) {
+    if (F.nums.yMin !== null || F.nums.yMax !== null)
+      add("Filtres", `Année : ${span(F.nums.yMin, F.nums.yMax)}`, clearIds("y-min", "y-max"));
+    for (const [k, name] of Object.entries(RATE_NAMES)) {
       if (app.rateActive(k))
         add("Filtres", `${name} : ${fr(FS.rate[k].lo.toFixed(1))} à ${fr(FS.rate[k].hi.toFixed(1))}`, () => {
           FS.rate[k].lo = FS.rate[k].min;

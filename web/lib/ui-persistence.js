@@ -1,7 +1,7 @@
 // @ts-check
 /* État de « Mes collections » mémorisé dans le navigateur (clé UI_KEY) : jeu affiché, filtres, rubriques dépliées, tri.
  * Retrouvé en revenant sur l'onglet, même si la page a été rechargée. Format stable (contrat) : ne pas le modifier. */
-import { setKeywords, NUM_KEYS } from "./filters.js";
+import { setKeywords, NUM_KEYS, RATE_KEYS } from "./filters.js";
 
 export const UI_KEY = "bga.collections.ui.v1";
 /** Clé d'état -> identifiant du champ dans le format mémorisé. */
@@ -12,8 +12,8 @@ export const NUM_IDS = {
   tMin: "t-min",
   tMax: "t-max",
   ageMax: "age-max",
-  wMin: "w-min",
-  wMax: "w-max",
+  yMin: "y-min",
+  yMax: "y-max",
 };
 /** @param {Record<string, Set<number>>} o */
 const arr = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]]));
@@ -29,7 +29,7 @@ export function serializeUI(F, ui) {
     ban: arr(F.ban),
     tags: arr(F.tags),
     notTags: arr(F.notTags),
-    rate: { av: [F.rate.av.lo, F.rate.av.hi], b: [F.rate.b.lo, F.rate.b.hi] },
+    rate: Object.fromEntries(RATE_KEYS.map((k) => [k, [F.rate[k].lo, F.rate[k].hi]])),
     nums: Object.fromEntries(NUM_KEYS.map((k) => [NUM_IDS[k], F.nums[k] === null ? "" : String(F.nums[k])])),
     expanded: ui.expanded,
     showAll: ui.showAll,
@@ -59,7 +59,7 @@ export function deserializeUI(F, st, env) {
   fill(F.ban, st.ban);
   fill(F.tags, st.tags);
   fill(F.notTags, st.notTags);
-  for (const k of ["av", "b"]) {
+  for (const k of RATE_KEYS) {
     const v = st.rate?.[k];
     if (Array.isArray(v) && v.every(Number.isFinite)) {
       F.rate[k].lo = Math.max(F.rate[k].min, Math.min(v[0], F.rate[k].max));

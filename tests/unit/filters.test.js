@@ -65,9 +65,23 @@ test("durée, âge max, poids", () => {
   F.nums.ageMax = 8;
   assert.ok(!passes(G(), 0, F, ctxOf()));
   F.nums.ageMax = null;
-  F.nums.wMin = 2;
-  assert.ok(!passes(G({ w: null }), 0, F, ctxOf()), "poids inconnu refusé quand un filtre de poids est actif");
+  F.rate.w.hi = 4;
+  assert.ok(rateActive(F, "w"));
+  assert.ok(!passes(G({ w: null }), 0, F, ctxOf()), "poids inconnu refusé quand le curseur de poids est actif");
   assert.ok(passes(G({ w: 3 }), 0, F, ctxOf()));
+  assert.ok(!passes(G({ w: 4.2 }), 0, F, ctxOf()));
+});
+test("année de publication : bornes incluses, année inconnue refusée", () => {
+  const F = F0();
+  F.nums.yMin = 2020;
+  assert.ok(!passes(G({ y: 2016 }), 0, F, ctxOf()));
+  assert.ok(passes(G({ y: 2020 }), 0, F, ctxOf()));
+  assert.ok(!passes(G({ y: null }), 0, F, ctxOf()), "année inconnue refusée quand un filtre d'année est actif");
+  F.nums.yMin = null;
+  F.nums.yMax = 2000;
+  assert.ok(passes(G({ y: 1995 }), 0, F, ctxOf()));
+  assert.ok(!passes(G({ y: 2001 }), 0, F, ctxOf()));
+  assert.equal(filterCount(F), 1);
 });
 test("notes : actives seulement si l'intervalle ne couvre pas toute la plage", () => {
   const F = F0();

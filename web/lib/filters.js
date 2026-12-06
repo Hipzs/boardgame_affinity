@@ -3,8 +3,8 @@
 /* Filtres : état unique (FilterState) et prédicat unique `passes`, communs à l'explorateur et à « Mes collections ».
  *
  *   kw / kwText     recherche par mots-clés (kw = mots normalisés, kwText = saisie brute)
- *   nums            joueurs, durée, âge max, poids : intervalles saisis (null = libre)
- *   rate            notes BGG et bayésienne : intervalle [lo, hi], inactif s'il couvre toute la plage
+ *   nums            joueurs, durée, âge max, année de publication : intervalles saisis (null = libre)
+ *   rate            notes BGG et bayésienne, poids : intervalle [lo, hi] (curseurs), inactif s'il couvre toute la plage
  *   req / ban       étiquettes indispensables / interdites par attribut (m, c, f, + d = mots de la description dans l'explorateur)
  *   modeReq         « and » (toutes) ou « or » (au moins une) pour les indispensables de chaque attribut
  *   tags / notTags  famille, auteur, illustrateur, éditeur : choisis (modeTag : « or » = au moins un) / exclus
@@ -16,8 +16,13 @@ import { matchesKeywords, kwTerms } from "./keywords.js";
 export const RATE_DEFAULTS = {
   av: { min: 2, max: 9 },
   b: { min: 3.5, max: 8.6 },
+  w: { min: 1, max: 5 },
 };
-export const NUM_KEYS = ["plMin", "plMax", "tMin", "tMax", "ageMax", "wMin", "wMax"];
+/** Intervalles réglés par curseur double (notes, poids) et leur libellé (overlay des filtres actifs). */
+export const RATE_KEYS = ["av", "b", "w"];
+/** @type {Record<string, string>} */
+export const RATE_NAMES = { av: "Note BGG", b: "Note bayésienne", w: "Poids" };
+export const NUM_KEYS = ["plMin", "plMax", "tMin", "tMax", "ageMax", "yMin", "yMax"];
 /** @param {string[]} keys */
 const sets = (keys) => Object.fromEntries(keys.map((k) => [k, new Set()]));
 
@@ -35,10 +40,12 @@ export function createFilterState({
     kw: /** @type {string[]} */ ([]),
     kwText: "",
     nums: Object.fromEntries(NUM_KEYS.map((k) => [k, null])),
-    rate: {
-      av: { ...RATE_DEFAULTS.av, lo: RATE_DEFAULTS.av.min, hi: RATE_DEFAULTS.av.max },
-      b: { ...RATE_DEFAULTS.b, lo: RATE_DEFAULTS.b.min, hi: RATE_DEFAULTS.b.max },
-    },
+    rate: Object.fromEntries(
+      RATE_KEYS.map((k) => {
+        const d = /** @type {Record<string, {min: number, max: number}>} */ (RATE_DEFAULTS)[k];
+        return [k, { ...d, lo: d.min, hi: d.max }];
+      }),
+    ),
     req: sets(reqKeys),
     ban: sets(reqKeys),
     modeReq: Object.fromEntries(reqKeys.map((k) => [k, "and"])),
@@ -76,7 +83,9 @@ export const resetRate = (F, k) => {
  */
 export function passes(g, i, F, ctx) {
   if (F.kw.length && !matchesKeywords(ctx.kwText(g, i), F.kw)) return false;
-  for (const k of ["av", "b"]) if (rateActive(F, k) && (g[k] < F.rate[k].lo || g[k] > F.rate[k].hi)) return false;
+  // Valeur inconnue (poids non voté) : refusée dès que l'intervalle est actif.
+  for (const k of RATE_KEYS)
+    if (rateActive(F, k) && (g[k] == null || g[k] < F.rate[k].lo || g[k] > F.rate[k].hi)) return false;
   // Signaux : chaque intervalle actif doit contenir le centile du jeu (signaux indépendants).
   if (ctx.signals && F.sigFilter)
     for (const k of ["wish", "trade"]) if (ctx.signals.active(k) && !ctx.signals.inInt(k, i)) return false;
@@ -105,8 +114,8 @@ export function passes(g, i, F, ctx) {
   }
   if (n.tMin !== null || n.tMax !== null) if (!g.t || g.t < (n.tMin ?? 0) || g.t > (n.tMax ?? Infinity)) return false;
   if (n.ageMax !== null && (!g.a || g.a > n.ageMax)) return false;
-  if (n.wMin !== null || n.wMax !== null)
-    if (g.w === null || g.w < (n.wMin ?? 0) || g.w > (n.wMax ?? Infinity)) return false;
+  if (n.yMin !== null || n.yMax !== null)
+    if (!g.y || g.y < (n.yMin ?? -Infinity) || g.y > (n.yMax ?? Infinity)) return false;
   return true;
 }
 
@@ -128,13 +137,12 @@ export function filterCount(F, { sigOn = false, sigActive = false, reqInCount = 
     (F.kw.length ? 1 : 0) +
     Object.values(F.tags).filter((s) => s.size).length +
     Object.values(F.notTags).filter((s) => s.size).length +
-    [n.plMin ?? n.plMax, n.tMin ?? n.tMax, n.ageMax, n.wMin ?? n.wMax].filter((x) => x !== null).length +
+    [n.plMin ?? n.plMax, n.tMin ?? n.tMax, n.ageMax, n.yMin ?? n.yMax].filter((x) => x !== null).length +
     (F.noFranchise ? 1 : 0) +
     (F.noReimpl ? 1 : 0) +
     (F.noExpLine ? 1 : 0) +
     (sigOn && F.sigFilter && sigActive ? 1 : 0) +
-    (rateActive(F, "av") ? 1 : 0) +
-    (rateActive(F, "b") ? 1 : 0) +
+    RATE_KEYS.filter((k) => rateActive(F, k)).length +
     (reqInCount && reqBanCount(F) ? 1 : 0)
   );
 }
@@ -147,7 +155,7 @@ export function resetFilters(F) {
   for (const s of Object.values(F.notTags)) s.clear();
   F.noFranchise = F.noReimpl = F.noExpLine = false;
   F.sigFilter = false;
-  for (const k of ["av", "b"]) resetRate(F, k);
+  for (const k of RATE_KEYS) resetRate(F, k);
 }
 
 /** « Effacer » de Garder / exclure.  @param {FilterState} F */

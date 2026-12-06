@@ -145,7 +145,7 @@ export function decodeView(share, F) {
   }
   // Filtres : remise à zéro puis application (deserializeUI ignore ce qui est invalide).
   for (const k of Object.keys(F.nums)) F.nums[k] = null;
-  for (const k of ["av", "b"]) [F.rate[k].lo, F.rate[k].hi] = [F.rate[k].min, F.rate[k].max];
+  for (const k of Object.keys(F.rate)) [F.rate[k].lo, F.rate[k].hi] = [F.rate[k].min, F.rate[k].max];
   for (const m of Object.keys(F.modeReq)) F.modeReq[m] = "and";
   for (const m of Object.keys(F.modeTag)) F.modeTag[m] = "or";
   deserializeUI(F, { kw: "", ...(o.f && typeof o.f === "object" ? o.f : {}) }, { sorts: [], has: () => false });

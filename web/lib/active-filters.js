@@ -2,7 +2,7 @@
 /* Liste des filtres actifs (overlay « Filtres ») : texte, groupe et fonction qui retire le filtre dans l'état.
  * Sans DOM : la page redessine ses champs après `clear(F)`. */
 import { TAG_KEYS, TAG_NAMES } from "./dataset.js";
-import { rateActive, resetRate } from "./filters.js";
+import { rateActive, resetRate, RATE_NAMES } from "./filters.js";
 
 /** @param {unknown} x */
 export const fr = (x) => String(x).replace(".", ",");
@@ -52,10 +52,7 @@ export function activeFilters(F, ctx) {
       for (const t of F.ban[k])
         add("Garder / exclure", `✕ ${ctx.dictOf(k)[t]} (${ctx.reqLabel(k)})`, () => F.ban[k].delete(t), "ban");
     }
-    for (const [k, name] of [
-      ["av", "Note BGG"],
-      ["b", "Note bayésienne"],
-    ]) {
+    for (const [k, name] of Object.entries(RATE_NAMES)) {
       if (rateActive(F, k))
         add("Filtres", `${name} : ${fr(F.rate[k].lo.toFixed(1))} à ${fr(F.rate[k].hi.toFixed(1))}`, () =>
           resetRate(F, k),
@@ -67,13 +64,9 @@ export function activeFilters(F, ctx) {
   if (n.tMin !== null || n.tMax !== null)
     add("Filtres", `Durée : ${span(n.tMin, n.tMax, " min")}`, clearNums("tMin", "tMax"));
   if (n.ageMax !== null) add("Filtres", `Âge ≤ ${n.ageMax} ans`, clearNums("ageMax"));
-  if (explorer && (n.wMin !== null || n.wMax !== null))
-    add("Filtres", `Poids : ${span(n.wMin, n.wMax)}`, clearNums("wMin", "wMax"));
+  if (n.yMin !== null || n.yMax !== null) add("Filtres", `Année : ${span(n.yMin, n.yMax)}`, clearNums("yMin", "yMax"));
   if (explorer) {
-    for (const [k, name] of [
-      ["av", "Note BGG"],
-      ["b", "Note bayésienne"],
-    ]) {
+    for (const [k, name] of Object.entries(RATE_NAMES)) {
       if (rateActive(F, k))
         add("Filtres", `${name} : ${fr(F.rate[k].lo.toFixed(1))} à ${fr(F.rate[k].hi.toFixed(1))}`, () =>
           resetRate(F, k),

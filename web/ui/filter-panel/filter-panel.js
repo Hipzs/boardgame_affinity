@@ -16,8 +16,8 @@ const NUM_INPUT = {
   tMin: "t-min",
   tMax: "t-max",
   ageMax: "age-max",
-  wMin: "w-min",
-  wMax: "w-max",
+  yMin: "y-min",
+  yMax: "y-max",
 };
 
 /**
@@ -65,7 +65,7 @@ export function createFilterPanel(mount, cfg) {
 
   // Poids : désactivé si absent des données.
   if (!D.meta.has_weight) {
-    $("#w-min").disabled = $("#w-max").disabled = true;
+    $("#w-lo").disabled = $("#w-hi").disabled = true;
     $("#weight-row").dataset.help =
       mode === "explorer"
         ? "Poids BGG (complexité, 1–5) : absent du dump actuel, filtre désactivé. Il faut data/raw/weights.csv (API BGG ou autre source), puis relancer src/export_web.py."

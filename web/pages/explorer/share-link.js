@@ -42,7 +42,7 @@ export function install(app) {
     app.drawSig();
     app.drawWeights();
     app.panel.writeInputs();
-    for (const k of ["av", "b"]) app.panel.rates.draw(k);
+    app.panel.rates.drawAll();
     for (const k of Object.keys(TAG_KEYS)) app.panel.tags.drawChips(k);
     app.drawRequired();
     if (metric) app.setMetric(metric);

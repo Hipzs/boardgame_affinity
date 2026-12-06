@@ -54,8 +54,8 @@ export function createApp() {
   const expanded = { m: false, c: false, f: false };
   const RATE = FS.rate;
   const rateActive = (k) => rateActiveL(FS, k);
-  const NUM_IDS = ["pl-min", "pl-max", "t-min", "t-max", "age-max", "w-min", "w-max"]; // champs numériques (même ordre que FS.nums)
-  const NUM_STATE = ["plMin", "plMax", "tMin", "tMax", "ageMax", "wMin", "wMax"];
+  const NUM_IDS = ["pl-min", "pl-max", "t-min", "t-max", "age-max", "y-min", "y-max"]; // champs numériques (même ordre que FS.nums)
+  const NUM_STATE = ["plMin", "plMax", "tMin", "tMax", "ageMax", "yMin", "yMax"];
   const mine = () =>
     COLL.list()
       .map((x) => byId.get(x.id))

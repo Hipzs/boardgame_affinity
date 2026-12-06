@@ -18,9 +18,15 @@ const RATE_LINES = [
     "Note bayésienne BGG (« Geek Rating ») : moyenne tirée vers 5,5 tant que le jeu a peu d'avis ; sert au classement BGG. Garde les jeux dont la note est dans l'intervalle.",
     "Note bayésienne",
   ],
+  [
+    "w",
+    "Poids",
+    "Poids BGG (complexité votée par les joueurs, de 1 = léger à 5 = lourd) : garde les jeux dont le poids est dans l'intervalle. Poids inconnu : exclu.",
+    "Poids",
+  ],
 ];
 const rateLine = (/** @type {[string, string, string, string]} */ [k, name, help, aria]) => `
-<div class="sig-line rate-line" data-help="${help}">
+<div class="sig-line rate-line"${k === "w" ? ' id="weight-row"' : ""} data-help="${help}">
   <span class="sig-name">${name}</span><output id="${k}-out"></output>
   <div class="dual range2 rate" id="${k}-int">
     <input id="${k}-lo" type="range" aria-label="${aria} minimale">
@@ -43,10 +49,10 @@ const RANGES = `
   <span class="rl">Âge ≤</span>
   <input id="age-max" type="number" min="0" max="21" placeholder="âge">
 </div>
-<div class="range" id="weight-row" data-help="Poids BGG (complexité, de 1 à 5).">
-  <span class="rl">Poids (1–5)</span>
-  <input id="w-min" type="number" min="1" max="5" step="0.1" placeholder="de"> –
-  <input id="w-max" type="number" min="1" max="5" step="0.1" placeholder="à">
+<div class="range" id="year-row" data-help="Année de publication (BGG), bornes incluses (ex. 2020 à vide : publiés depuis 2020). Année inconnue : exclu.">
+  <span class="rl">Année</span>
+  <input id="y-min" type="number" min="0" max="2100" step="1" placeholder="de"> –
+  <input id="y-max" type="number" min="0" max="2100" step="1" placeholder="à">
 </div>`;
 
 /** @type {[string, string, string, string, string][]} */
