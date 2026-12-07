@@ -22,7 +22,7 @@ export const RATE_DEFAULTS = {
 export const RATE_KEYS = ["av", "b", "w"];
 /** @type {Record<string, string>} */
 export const RATE_NAMES = { av: "Note BGG", b: "Note bayésienne", w: "Poids" };
-export const NUM_KEYS = ["plMin", "plMax", "tMin", "tMax", "ageMax", "yMin", "yMax"];
+export const NUM_KEYS = ["plMin", "plMax", "tMin", "tMax", "ageMax", "yMin", "yMax", "rkMin", "rkMax"];
 /** @param {string[]} keys */
 const sets = (keys) => Object.fromEntries(keys.map((k) => [k, new Set()]));
 
@@ -116,6 +116,8 @@ export function passes(g, i, F, ctx) {
   if (n.ageMax !== null && (!g.a || g.a > n.ageMax)) return false;
   if (n.yMin !== null || n.yMax !== null)
     if (!g.y || g.y < (n.yMin ?? -Infinity) || g.y > (n.yMax ?? Infinity)) return false;
+  if (n.rkMin !== null || n.rkMax !== null)
+    if (!g.rk || g.rk < (n.rkMin ?? -Infinity) || g.rk > (n.rkMax ?? Infinity)) return false;
   return true;
 }
 
@@ -137,7 +139,8 @@ export function filterCount(F, { sigOn = false, sigActive = false, reqInCount = 
     (F.kw.length ? 1 : 0) +
     Object.values(F.tags).filter((s) => s.size).length +
     Object.values(F.notTags).filter((s) => s.size).length +
-    [n.plMin ?? n.plMax, n.tMin ?? n.tMax, n.ageMax, n.yMin ?? n.yMax].filter((x) => x !== null).length +
+    [n.plMin ?? n.plMax, n.tMin ?? n.tMax, n.ageMax, n.yMin ?? n.yMax, n.rkMin ?? n.rkMax].filter((x) => x !== null)
+      .length +
     (F.noFranchise ? 1 : 0) +
     (F.noReimpl ? 1 : 0) +
     (F.noExpLine ? 1 : 0) +

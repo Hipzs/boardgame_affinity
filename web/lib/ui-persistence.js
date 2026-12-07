@@ -14,6 +14,8 @@ export const NUM_IDS = {
   ageMax: "age-max",
   yMin: "y-min",
   yMax: "y-max",
+  rkMin: "rk-min",
+  rkMax: "rk-max",
 };
 /** @param {Record<string, Set<number>>} o */
 const arr = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]]));

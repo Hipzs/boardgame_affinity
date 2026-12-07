@@ -8,6 +8,7 @@ export type MetricKey = "cos" | "jac" | "ovl" | "soft";
 export interface Game {
   id: number;
   n: string;
+  rk?: number | null; // rang BGG (null : non classé)
   an?: string[]; // titres traduits (alternate names BGG), pour la recherche
   y: number | null;
   b: number; // note bayésienne

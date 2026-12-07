@@ -121,9 +121,10 @@
   .swipe-main #view-opts {
     max-width: calc(100% - 150px);
   }
-  .swipe-main #size-row {
+  .swipe-main #size-box {
     top: auto;
     bottom: 10px;
+    flex-direction: column-reverse; /* légende au-dessus des boutons */
   }
   body > footer {
     font-size: 0.68rem;

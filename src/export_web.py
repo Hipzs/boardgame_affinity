@@ -214,7 +214,7 @@ def main():
     a = ap.parse_args()
 
     d = pd.read_csv(RAW / "details.csv")
-    r = pd.read_csv(RAW / "ratings.csv")[["id", "average", "bayes_average", "users_rated"]]
+    r = pd.read_csv(RAW / "ratings.csv")[["id", "rank", "average", "bayes_average", "users_rated"]]
     d = d.merge(r, on="id", how="left")
     for k, (col, _) in LISTS.items():
         d[k] = d[col].map(parse_list)
@@ -273,6 +273,7 @@ def main():
                 "b": round(float(row.bayes_average), 3), "av": round(float(row.average), 2), "r": int(row.users_rated),
                 "p": [num(row.minplayers), num(row.maxplayers)], "t": num(row.playingtime), "a": num(row.minage),
                 "w": round(float(w), 2) if w is not None and w == w and w > 0 else None,
+                "rk": int(row.rank) if row.rank == row.rank and row.rank > 0 else None,  # rang BGG (None : non classé)
                 "ds": excerpt(row.description),
                 "dv": dv, "ri": ri, "x": [exp_index[x] for x in ex], "xl": xl,
                 # comportement des joueurs (collections BGG) : possédé, à échanger, recherché, liste de souhaits

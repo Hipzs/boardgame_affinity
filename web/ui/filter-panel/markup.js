@@ -53,6 +53,11 @@ const RANGES = `
   <span class="rl">Année</span>
   <input id="y-min" type="number" min="0" max="2100" step="1" placeholder="de"> –
   <input id="y-max" type="number" min="0" max="2100" step="1" placeholder="à">
+</div>
+<div class="range" id="rank-row" data-help="Rang BGG (classement général, 1 = le mieux classé), bornes incluses (ex. vide à 100 : le top 100). Jeu non classé : exclu.">
+  <span class="rl">Rang BGG</span>
+  <input id="rk-min" type="number" min="1" step="1" placeholder="de"> –
+  <input id="rk-max" type="number" min="1" step="1" placeholder="à">
 </div>`;
 
 /** @type {[string, string, string, string, string][]} */

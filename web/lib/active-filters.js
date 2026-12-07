@@ -65,6 +65,8 @@ export function activeFilters(F, ctx) {
     add("Filtres", `Durée : ${span(n.tMin, n.tMax, " min")}`, clearNums("tMin", "tMax"));
   if (n.ageMax !== null) add("Filtres", `Âge ≤ ${n.ageMax} ans`, clearNums("ageMax"));
   if (n.yMin !== null || n.yMax !== null) add("Filtres", `Année : ${span(n.yMin, n.yMax)}`, clearNums("yMin", "yMax"));
+  if (n.rkMin !== null || n.rkMax !== null)
+    add("Filtres", `Rang BGG : ${span(n.rkMin, n.rkMax)}`, clearNums("rkMin", "rkMax"));
   if (explorer) {
     for (const [k, name] of Object.entries(RATE_NAMES)) {
       if (rateActive(F, k))

@@ -29,6 +29,8 @@ test("aller-retour : filtres, notes, nombres, modes, mots-clés", () => {
     "age-max": "",
     "y-min": "",
     "y-max": "",
+    "rk-min": "",
+    "rk-max": "",
   });
   assert.deepEqual(json.rate, { av: [6, 9], b: [3.5, 8], w: [1, 5] });
   const G = mk();

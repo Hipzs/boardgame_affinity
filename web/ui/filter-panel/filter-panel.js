@@ -18,6 +18,8 @@ const NUM_INPUT = {
   ageMax: "age-max",
   yMin: "y-min",
   yMax: "y-max",
+  rkMin: "rk-min",
+  rkMax: "rk-max",
 };
 
 /**

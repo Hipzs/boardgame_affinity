@@ -2,7 +2,7 @@
 import { BUDGET, MAX_NODES, worst } from "../../lib/bfs.js";
 import { METRICS } from "../../lib/metrics.js";
 import { $, escapeHtml } from "../../ui/html.js";
-import { nodeRadius, yearRank, rankOf, SIZE_MODES, SIZE_INFO } from "../../lib/node-size.js";
+import { nodeRadius, yearRank, rankOf, SIZE_MODES, SIZE_INFO, SIZE_FMT } from "../../lib/node-size.js";
 
 export function install(app) {
   const {
@@ -58,6 +58,27 @@ export function install(app) {
     ).join("");
   }
   drawSizeButtons();
+  // Légende sous la bascule : plus petite et plus grosse bulle du graphe affiché, avec leur valeur.
+  /** @type {Record<string, (i: number) => number | null | undefined>} */
+  const SIZE_VAL = { r: (i) => N[i].r, w: (i) => N[i].w, av: (i) => N[i].av, y: (i) => N[i].y || null, cr: crScore };
+  function drawSizeLegend(/** @type {number[]} */ idx) {
+    const get = SIZE_VAL[state.size] || SIZE_VAL.r;
+    const known = idx.filter((i) => get(i) != null);
+    if (!known.length) return void ($("#size-legend").innerHTML = "");
+    const val = (/** @type {number} */ i) => /** @type {number} */ (get(i));
+    const lo = known.reduce((a, b) => (val(b) < val(a) ? b : a));
+    const hi = known.reduce((a, b) => (val(b) > val(a) ? b : a));
+    // Cercles de la légende à mi-échelle (une bulle de 24 px ferait une légende de 50 px de haut).
+    const dot = (/** @type {number} */ i) => {
+      const r = Math.max(1.5, radius(i) / 2);
+      const d = Math.ceil(r) + 1;
+      return `<svg width="${2 * d}" height="${2 * d}" aria-hidden="true"><circle cx="${d}" cy="${d}" r="${r.toFixed(1)}"/></svg>`;
+    };
+    const fmt = SIZE_FMT[state.size] || SIZE_FMT.r;
+    $("#size-legend").innerHTML =
+      `${dot(lo)}<span>${fmt(val(lo))}</span><span class="arrow">→</span>${dot(hi)}<span>${fmt(val(hi))}</span>` +
+      `<span class="px">(${radius(lo).toFixed(0)} à ${radius(hi).toFixed(0)} px)</span>`;
+  }
   $("#size-row").addEventListener("click", (e) => {
     const b = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest("[data-size]"));
     if (!b || b.dataset.size === state.size) return;
@@ -192,6 +213,7 @@ export function install(app) {
   function drawGraph({ level, parent, links }) {
     yRank = yearRank([...level.keys()].map((i) => N[i].y));
     crRank = rankOf([...level.keys()].map(crScore));
+    drawSizeLegend([...level.keys()]);
     const { width, height } = svg.node().getBoundingClientRect();
     const cx = width / 2,
       cy = height / 2;

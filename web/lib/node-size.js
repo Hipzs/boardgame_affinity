@@ -31,6 +31,20 @@ export const SIZE_INFO = {
     help: "Taille des bulles selon convoitise et revente ensemble (centile de convoitise − centile de revente), par rang parmi les jeux affichés : grande = le plus souhaité et le moins revendu de l'écran.",
   },
 };
+const nf1 = (/** @type {number} */ v) =>
+  v.toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/**
+ * Valeur affichée dans la légende des tailles (plage des jeux à l'écran), par mode.
+ * @type {Record<string, (v: number) => string>}
+ */
+export const SIZE_FMT = {
+  r: (v) => `${Math.round(v).toLocaleString("fr-FR")} avis`,
+  w: (v) => `poids ${nf1(v)}`,
+  av: (v) => `note ${nf1(v)}`,
+  y: (v) => String(v),
+  cr: (v) => `${v >= 0 ? "+" : "−"}${Math.abs(Math.round(v))}`,
+};
+
 export const R_MIN = 3;
 export const R_MAX = 24;
 const LOG_R_LO = Math.log10(500),

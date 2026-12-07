@@ -43,6 +43,8 @@ export function install(app) {
     if (F.nums.ageMax !== null) add("Filtres", `Âge ≤ ${F.nums.ageMax} ans`, clearIds("age-max"));
     if (F.nums.yMin !== null || F.nums.yMax !== null)
       add("Filtres", `Année : ${span(F.nums.yMin, F.nums.yMax)}`, clearIds("y-min", "y-max"));
+    if (F.nums.rkMin !== null || F.nums.rkMax !== null)
+      add("Filtres", `Rang BGG : ${span(F.nums.rkMin, F.nums.rkMax)}`, clearIds("rk-min", "rk-max"));
     for (const [k, name] of Object.entries(RATE_NAMES)) {
       if (app.rateActive(k))
         add("Filtres", `${name} : ${fr(FS.rate[k].lo.toFixed(1))} à ${fr(FS.rate[k].hi.toFixed(1))}`, () => {

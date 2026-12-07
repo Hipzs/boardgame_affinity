@@ -44,15 +44,52 @@
   background: var(--accent);
 }
 /* Taille des bulles (avis, poids, note, récent) : sous Graphe / Carte ; en bas à droite sur mobile. */
-#size-row {
+#size-box {
   position: absolute;
   top: 44px;
   right: 10px;
   z-index: 5;
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none; /* seuls les boutons et la légende captent les clics : le graphe reste manipulable autour */
 }
-#size-row[hidden] {
+#size-box > * {
+  pointer-events: auto;
+}
+#size-box[hidden] {
   display: none;
+}
+#size-row {
+  display: flex;
+}
+/* Légende : plus petite et plus grosse bulle du graphe affiché. */
+#size-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text);
+}
+#size-legend:empty {
+  display: none;
+}
+#size-legend svg {
+  flex: none;
+}
+#size-legend circle {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+#size-legend .arrow,
+#size-legend .px {
+  color: var(--muted);
 }
 #view-switch .msg {
   margin: 0;

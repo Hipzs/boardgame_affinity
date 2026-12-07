@@ -59,7 +59,7 @@ export function install(app) {
   });
 
   $("#reset").addEventListener("click", () => {
-    for (const id of ["f-kw", "pl-min", "pl-max", "t-min", "t-max", "age-max", "y-min", "y-max"])
+    for (const id of ["f-kw", "pl-min", "pl-max", "t-min", "t-max", "age-max", "y-min", "y-max", "rk-min", "rk-max"])
       $(`#${id}`).value = "";
     for (const k of Object.keys(TAG_KEYS)) {
       FS.tags[k].clear();

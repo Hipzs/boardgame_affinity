@@ -262,7 +262,7 @@ export function install(app) {
     $("#graph").toggleAttribute("hidden", v !== "graph");
     $("#map").toggleAttribute("hidden", v !== "map");
     $("#map-alpha-row").hidden = v !== "map";
-    $("#size-row").hidden = v !== "graph";
+    $("#size-box").hidden = v !== "graph";
     $("#fam-btn").hidden = v !== "map";
     // la note écrite et les liens croisés n'existent que sur le graphe
     $("#show-rating").hidden = $("#cross").hidden = v !== "graph";

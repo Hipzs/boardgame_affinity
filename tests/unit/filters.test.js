@@ -71,6 +71,17 @@ test("durée, âge max, poids", () => {
   assert.ok(passes(G({ w: 3 }), 0, F, ctxOf()));
   assert.ok(!passes(G({ w: 4.2 }), 0, F, ctxOf()));
 });
+test("rang BGG : bornes incluses, jeu non classé refusé", () => {
+  const F = F0();
+  F.nums.rkMax = 100;
+  assert.ok(passes(G({ rk: 1 }), 0, F, ctxOf()));
+  assert.ok(passes(G({ rk: 100 }), 0, F, ctxOf()));
+  assert.ok(!passes(G({ rk: 101 }), 0, F, ctxOf()));
+  assert.ok(!passes(G({ rk: null }), 0, F, ctxOf()), "non classé refusé quand le filtre de rang est actif");
+  F.nums.rkMin = 50;
+  assert.ok(!passes(G({ rk: 10 }), 0, F, ctxOf()));
+  assert.equal(filterCount(F), 1);
+});
 test("année de publication : bornes incluses, année inconnue refusée", () => {
   const F = F0();
   F.nums.yMin = 2020;

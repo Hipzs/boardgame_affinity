@@ -150,7 +150,11 @@
           <button type="button" class="fam-toggle" id="share-btn" data-help="Copie un lien vers cette vue exacte : jeu, voisins, profondeur, métrique, pondération, signaux, filtres, vue graphe ou carte. Ouvre-le dans un autre onglet ou envoie-le.">Lien 🔗</button>
           <button type="button" class="fam-toggle" id="export-btn" aria-haspopup="dialog" data-help="Exporte tous les jeux du graphe affiché (jeu choisi et voisins) vers Mes collections : nouveaux jeux, collection existante ou nouvelle collection.">Exporter ⇪</button>
         </div>
-        <div class="presets seg" id="size-row" role="group" aria-label="Taille des bulles"></div>
+        <div id="size-box">
+          <div class="presets seg" id="size-row" role="group" aria-label="Taille des bulles"></div>
+          <div id="size-legend" aria-live="polite"
+            data-help="Plage des tailles sur le graphe affiché : plus petite et plus grosse bulle, avec la valeur correspondante (Conv./rev. : centile de convoitise − centile de revente)."></div>
+        </div>
         <div id="view-switch">
           <div class="presets seg">
             <button type="button" class="view-btn on" data-view="graph" aria-pressed="true" data-help="Graphe des plus proches voisins, organisé par niveaux autour du jeu choisi.">Graphe</button>
