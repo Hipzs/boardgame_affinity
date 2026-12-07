@@ -3,7 +3,7 @@
  *   r  : nombre d'avis (défaut, popularité) : 4 + 2,2·log10(avis), soit ≈ 10 à 15 px pour 500 à 150 000 avis
  *   w  : poids BGG, linéaire de 1 (R_MIN) à 5 (R_MAX)
  *   av : note BGG moyenne, linéaire de 5,5 à 8,5 (même plage que « Couleur = note »), saturée au-delà
- *   y  : année de publication, par rang : part des jeux des données publiés avant lui (0 = le plus ancien, 1 = le
+ *   y  : année de publication, par rang : part des jeux affichés à l'écran publiés avant lui (0 = le plus ancien, 1 = le
  *        plus récent). Les années sont très concentrées après 2010 : une échelle linéaire écraserait les écarts.
  * Valeur inconnue (poids non voté, année absente) : R_MIN. */
 
@@ -18,7 +18,7 @@ export const SIZE_INFO = {
   },
   y: {
     label: "Récent",
-    help: "Taille des bulles selon l'année de publication, par rang : un jeu plus récent que 90 % des jeux a une bulle à 90 % de la taille maximale.",
+    help: "Taille des bulles selon l'année de publication, par rang parmi les jeux affichés : un jeu plus récent que 90 % des jeux à l'écran a une bulle à 90 % de la taille maximale.",
   },
 };
 export const R_MIN = 4;

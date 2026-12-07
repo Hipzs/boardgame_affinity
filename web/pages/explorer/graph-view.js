@@ -40,9 +40,10 @@ export function install(app) {
   app.current = { parent: new Map() };
 
   // Selon la bascule « Taille » (avis, poids, note, récent) ; rayon minimal de 11 px quand la note est écrite dans la bulle.
-  const Y_RANK = yearRank(N.map((g) => g.y));
+  // « Récent » : rang de l'année parmi les jeux affichés à l'écran, recalculé à chaque dessin du graphe (drawGraph).
+  let yRank = yearRank([]);
   const radius = (i) => {
-    const r = nodeRadius(N[i], state.size, Y_RANK);
+    const r = nodeRadius(N[i], state.size, yRank);
     return state.showRating ? Math.max(r, 11) : r;
   };
   // Bascule « Taille » (même style que Graphe / Carte), visible sur le graphe seulement.
@@ -186,6 +187,7 @@ export function install(app) {
   }
 
   function drawGraph({ level, parent, links }) {
+    yRank = yearRank([...level.keys()].map((i) => N[i].y));
     const { width, height } = svg.node().getBoundingClientRect();
     const cx = width / 2,
       cy = height / 2;
