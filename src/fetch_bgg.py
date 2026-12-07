@@ -19,7 +19,9 @@ Il n'est jamais affiché.
 Reprise : chaque lot reçu est ajouté à data/raw/bgg_api/items.jsonl ; relancer le script reprend où il
 s'est arrêté. --build-only reconstruit les CSV depuis ce cache sans rien télécharger.
 
-Usage : python3 src/fetch_bgg.py [--min-ratings 30] [--delay 5] [--limit N] [--build-only]
+Noms traduits (recherche par titre français, etc.) : --names 500 -> data/raw/names.csv (jeux d'au moins 500 avis).
+
+Usage : python3 src/fetch_bgg.py [--min-ratings 30] [--delay 5] [--limit N] [--build-only] [--names MIN]
 Données BGG : usage non commercial, citer BoardGameGeek comme source.
 """
 import argparse
@@ -124,7 +126,8 @@ def parse(xml_bytes):
                 rank = int(rk.get("value"))
         g = {"id": int(it.get("id")), "primary": name.get("value") if name is not None else "",
              "description": it.findtext("description") or "",
-             "thumbnail": (it.findtext("thumbnail") or "").strip(), "rank": rank}
+             "thumbnail": (it.findtext("thumbnail") or "").strip(), "rank": rank,
+             "alternate": [n.get("value") for n in it.findall("name[@type='alternate']")]}
         for k in ("yearpublished", "minplayers", "maxplayers", "playingtime", "minplaytime", "maxplaytime",
                   "minage"):
             g[k] = val(it, k, int)
@@ -207,6 +210,35 @@ def build(min_ratings):
     print(f"{len(df)} jeux (>= {min_ratings} avis) -> details.csv, ratings.csv ; poids : {len(w)} jeux")
 
 
+def fetch_names(token, delay, min_ratings):
+    """Noms traduits (alternate names BGG) des jeux d'au moins min_ratings avis -> data/raw/names.csv.
+    Reprise : les lots déjà reçus sont dans data/raw/bgg_api/names.jsonl."""
+    rat = pd.read_csv(RAW / "ratings.csv")
+    ids = [int(x) for x in rat[rat["users_rated"] >= min_ratings]["id"]]
+    cache = CACHE / "names.jsonl"
+    done = {}
+    if cache.exists():
+        with cache.open() as f:
+            for line in f:
+                done.update({int(k): v for k, v in json.loads(line).items()})
+    todo = [i for i in ids if i not in done]
+    n = (len(todo) + BATCH - 1) // BATCH
+    print(f"Noms traduits : {len(done)} en cache, {len(todo)} à télécharger ({n} requêtes, ~{n * delay / 60:.0f} min)")
+    for b in range(n):
+        chunk = todo[b * BATCH:(b + 1) * BATCH]
+        got = {g["id"]: g["alternate"] for g in parse(fetch(chunk, token, delay))}
+        got.update({i: [] for i in chunk if i not in got})
+        with cache.open("a") as f:
+            f.write(json.dumps(got, ensure_ascii=False) + "\n")
+        done.update(got)
+        if b % 25 == 0 or b == n - 1:
+            print(f"  {b + 1}/{n} lots", flush=True)
+        time.sleep(delay)
+    pd.DataFrame({"id": list(done), "alternate": [repr(v) if v else None for v in done.values()]}).to_csv(
+        RAW / "names.csv", index=False)
+    print(f"{sum(1 for v in done.values() if v)} jeux avec au moins un nom traduit -> names.csv")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--min-ratings", type=int, default=30, help="seuil du dump (TidyTuesday 2022 : 30)")
@@ -214,7 +246,10 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="nombre maximal de jeux à télécharger (essai)")
     ap.add_argument("--build-only", action="store_true")
     ap.add_argument("--no-build", action="store_true", help="télécharger sans réécrire les CSV")
+    ap.add_argument("--names", type=int, metavar="MIN", help="seulement les noms traduits des jeux d'au moins MIN avis")
     a = ap.parse_args()
+    if a.names:
+        return fetch_names(read_token(), a.delay, a.names)
     if not a.build_only:
         download(game_ids(a.min_ratings), read_token(), a.delay, a.limit)
     if not a.no_build:

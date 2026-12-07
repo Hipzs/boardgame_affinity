@@ -9,7 +9,7 @@ import { buildGemQ } from "../../lib/gems.js";
 import { createNeighborIndex } from "../../lib/neighbors.js";
 import { createFilterState } from "../../lib/filters.js";
 import { EMOJI } from "../../emoji.js";
-import { $, escapeHtml } from "../../ui/html.js";
+import { $ } from "../../ui/html.js";
 import { installHelp } from "../../ui/help-tooltip.js";
 
 export function createApp() {
@@ -91,10 +91,7 @@ export function createApp() {
     );
 
   // --- Recherche du jeu -----------------------------------------------------------------------
-  const { label, resolve } = ds;
-  const byLabel = new Map(N.map((_, i) => [label(i).toLowerCase(), i]));
-  // N est déjà trié par nombre d'avis décroissant (export_web.py).
-  $("#games").innerHTML = N.map((_, i) => `<option value="${escapeHtml(label(i))}">`).join("");
+  const { label, resolve, matchGames } = ds;
 
   // --- BFS ------------------------------------------------------------------------------------
   const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
@@ -129,7 +126,7 @@ export function createApp() {
     neighbors,
     label,
     resolve,
-    byLabel,
+    matchGames,
     key,
     expand,
   });

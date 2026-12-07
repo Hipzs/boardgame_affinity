@@ -226,6 +226,13 @@ def main():
     spath = RAW / "SOURCE.txt"  # écrit par fetch_bgg.py ; absent = dump TidyTuesday
     source = spath.read_text().strip() if spath.exists() else "BGG via TidyTuesday 2022-01-25"
 
+    # Titres traduits (alternate names BGG, fetch_bgg.py --names 500), pour la recherche ; facultatif.
+    npath = RAW / "names.csv"
+    alt_names = {}
+    if npath.exists():
+        for gid, v in pd.read_csv(npath).dropna().itertuples(index=False):
+            alt_names[int(gid)] = parse_list(v)
+
     wpath = RAW / "weights.csv"
     weights = pd.read_csv(wpath).set_index("id")["weight"].to_dict() if wpath.exists() else {}
 
@@ -271,6 +278,9 @@ def main():
                 # comportement des joueurs (collections BGG) : possédé, à échanger, recherché, liste de souhaits
                 "ow": num(row.owned), "tr": num(row.trading), "wa": num(row.wanting), "wi": num(row.wishing),
                 "xy": pt}
+        an = sorted({x for x in alt_names.get(row.id, []) if x and x != row.primary})
+        if an:
+            node["an"] = an
         for k in LISTS:
             node[k] = [index[k][x] for x in getattr(row, k)]
         nodes.append(node)

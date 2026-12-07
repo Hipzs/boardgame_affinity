@@ -19,6 +19,20 @@ test("chargement par défaut : Terraforming Mars, signaux filtrés, pépites à 
   await expect(page.locator("#filter-count")).toHaveText("1"); // le filtre des signaux
 });
 
+test("champ Jeu : suggestions dès la saisie (sans ponctuation), choix au clic ou au clavier", async ({ page }) => {
+  await page.locator("#search").fill("pandem");
+  const first = page.locator("#search-list li").first();
+  await expect(first).toHaveText(/^Pandemic/);
+  await first.click();
+  await expect(page.locator("#details h2")).toHaveText("Pandemic");
+  await expect(page.locator("#search-list")).toBeHidden();
+  await page.locator("#search").fill("terraforming mars");
+  await page.locator("#search").press("ArrowDown");
+  await expect(page.locator("#search-list li.on")).toHaveCount(1);
+  await page.locator("#search").press("Enter");
+  await expect(page.locator("#details h2")).toHaveText("Terraforming Mars");
+});
+
 test("recherche par mots-clés : « -dice » réduit le nombre de jeux qui passent", async ({ page }) => {
   const count = async () => {
     const txt = (await page.locator("#kd-msg").textContent()) ?? "";

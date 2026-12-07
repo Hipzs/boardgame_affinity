@@ -19,6 +19,21 @@ test("dataset : libellés, résolution de saisie, index des étiquettes triés p
     for (let j = 1; j < o.length; j++) assert.ok(f[o[j - 1]] >= f[o[j]]);
   }
 });
+test("dataset : recherche par titre traduit, sans casse ni accents", () => {
+  const D = loadFixture();
+  const i = D.nodes.findIndex((g) => g.id === 167791);
+  D.nodes[i] = { ...D.nodes[i], an: ["Terraformación de Marte", "Мars Тераформинг"] };
+  const ds = loadDataset(D);
+  assert.equal(ds.resolve("terraformacion de marte"), i);
+  assert.equal(ds.resolve("TERRAFORMACIÓN"), i);
+  assert.equal(ds.resolve("Тераформинг"), i);
+  assert.equal(ds.resolve("terraforming:mars"), i); // ponctuation ignorée
+  const m = ds.matchGames("terraformacion");
+  assert.deepEqual(m[0], { i, alt: "Terraformación de Marte" });
+  const p = ds.matchGames("terra", 5);
+  assert.ok(p.length <= 5 && p[0].i === i && p[0].alt === null); // nom commençant par la saisie avant le reste
+  assert.deepEqual(ds.matchGames("   "), []);
+});
 test("émojis : un émoji de thème dominant par jeu, « · » pour une étiquette inconnue", () => {
   const D = loadFixture();
   const E = buildEmojiIndex(D, EMOJI);

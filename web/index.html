@@ -33,11 +33,13 @@
       <section class="controls">
         <label for="search">Jeu</label>
         <div class="search-row">
-          <input id="search" list="games" placeholder="ex. Pandemic" autocomplete="off"
-            data-help="Tape le nom d'un jeu (autocomplétion, les plus notés d'abord), puis Entrée ou « Afficher ».">
+          <div class="search-field">
+            <input id="search" placeholder="ex. Pandemic" autocomplete="off" autocapitalize="off" spellcheck="false"
+              data-help="Tape le nom d'un jeu, en anglais ou traduit (ex. « Insurrection »), puis choisis dans la liste ou Entrée / « Afficher ».">
+            <ul id="search-list" class="combo-list" hidden></ul>
+          </div>
           <button id="go" type="button" data-help="Centre le graphe sur le jeu saisi.">Afficher</button>
         </div>
-        <datalist id="games"></datalist>
         <p id="search-msg" class="msg" aria-live="polite"></p>
 
         <div class="checks">

@@ -117,6 +117,49 @@ label {
   display: flex;
   gap: 6px;
 }
+/* Liste de suggestions du champ « Jeu » (web/ui/game-combobox.js). */
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.combo-list {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  max-height: min(55vh, 340px);
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+.combo-list[hidden] {
+  display: none;
+}
+.combo-list li {
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+.combo-list li small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.combo-list li:hover,
+.combo-list li.on {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
 input[type="text"],
 input:not([type]),
 #search {

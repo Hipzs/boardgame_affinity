@@ -1,9 +1,10 @@
 /* Barre de contrôles : recentrage, recherche du jeu, voisins ↔ profondeur (budget), options, découverte. */
 import { BUDGET, KS, maxDepth, maxK, worst } from "../../lib/bfs.js";
 import { $, escapeHtml } from "../../ui/html.js";
+import { createGameCombobox } from "../../ui/game-combobox.js";
 
 export function install(app) {
-  const { D, N, EMO, state, label, resolve, byLabel } = app;
+  const { D, N, EMO, state, label, resolve, matchGames } = app;
   Object.assign(app, { setCenter, setOpt, drawKD }); // fonctions : disponibles dès le début (hissées)
   // --- Contrôles ------------------------------------------------------------------------------
   function setCenter(i) {
@@ -33,11 +34,15 @@ export function install(app) {
     setCenter(i);
   }
   $("#go").addEventListener("click", go);
-  $("#search").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") go();
-  });
-  $("#search").addEventListener("change", () => {
-    if (byLabel.has($("#search").value.trim().toLowerCase())) go();
+  // Suggestions sous le champ (nom anglais ou titre traduit) ; Entrée sans choix = recherche du texte saisi.
+  createGameCombobox({
+    input: /** @type {HTMLInputElement} */ ($("#search")),
+    list: $("#search-list"),
+    match: matchGames,
+    label,
+    emoji: (i) => (state.emoji && app.DOM_EMO ? app.DOM_EMO[i] || "" : ""),
+    onPick: setCenter,
+    onEnter: go,
   });
 
   // --- Voisins ↔ profondeur : budget W(k, d) = k + k² + … + k^d ≤ 300 (pire cas : chaque niveau entièrement nouveau) ---
