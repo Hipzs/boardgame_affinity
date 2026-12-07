@@ -3,7 +3,7 @@ import { BUDGET, MAX_NODES, worst } from "../../lib/bfs.js";
 import { METRICS } from "../../lib/metrics.js";
 import { $, escapeHtml } from "../../ui/html.js";
 import { thumbUrl } from "../../lib/thumb.js";
-import { nodeRadius, yearRank, rankOf, SIZE_MODES, SIZE_INFO, SIZE_FMT } from "../../lib/node-size.js";
+import { nodeRadius, screenRank, SIZE_MODES, SIZE_INFO, SIZE_FMT } from "../../lib/node-size.js";
 
 export function install(app) {
   const {
@@ -51,17 +51,15 @@ export function install(app) {
   let sim = null;
   app.current = { parent: new Map() };
 
-  // Selon la bascule « Taille » (avis, poids, note, récent) ; rayon minimal de 11 px quand la note est écrite dans la bulle.
-  // « Récent » : rang de l'année parmi les jeux affichés à l'écran, recalculé à chaque dessin du graphe (drawGraph).
-  // « Conv./rev. » : score centile convoitise − centile revente, rangé de même parmi les jeux affichés.
-  let yRank = yearRank([]);
+  // Selon la bascule « Taille » : rang de la valeur parmi les jeux affichés à l'écran (recalculé à chaque dessin du
+  // graphe, drawGraph) ; rayon minimal de 11 px quand la note est écrite dans la bulle, 10 px pour une vignette.
   const crScore = (/** @type {number} */ i) => BEH.wish.pct[i] - BEH.trade.pct[i];
-  let crRank = rankOf([]);
-  const radius = (i) => {
-    const r = nodeRadius(N[i], state.size, { yRank, cr: crRank(crScore(i)) });
-    // minimum 11 px si la note est écrite dans la bulle, 10 px pour qu'une vignette reste lisible
-    return Math.max(r, state.showRating ? 11 : 0, state.fill === "img" && THUMB[i] ? 10 : 0);
-  };
+  /** @type {Record<string, (i: number) => number | null | undefined>} */
+  const SIZE_VAL = { r: (i) => N[i].r, w: (i) => N[i].w, av: (i) => N[i].av, y: (i) => N[i].y || null, cr: crScore };
+  const sizeVal = (/** @type {number} */ i) => (SIZE_VAL[state.size] || SIZE_VAL.r)(i);
+  let sizeRank = screenRank([]);
+  const radius = (i) =>
+    Math.max(nodeRadius(sizeVal(i), sizeRank), state.showRating ? 11 : 0, state.fill === "img" && THUMB[i] ? 10 : 0);
   // Bascule « Taille » (même style que Graphe / Carte), visible sur le graphe seulement.
   function drawSizeButtons() {
     $("#size-row").innerHTML = SIZE_MODES.map(
@@ -72,10 +70,8 @@ export function install(app) {
   }
   drawSizeButtons();
   // Légende sous la bascule : plus petite et plus grosse bulle du graphe affiché, avec leur valeur.
-  /** @type {Record<string, (i: number) => number | null | undefined>} */
-  const SIZE_VAL = { r: (i) => N[i].r, w: (i) => N[i].w, av: (i) => N[i].av, y: (i) => N[i].y || null, cr: crScore };
   function drawSizeLegend(/** @type {number[]} */ idx) {
-    const get = SIZE_VAL[state.size] || SIZE_VAL.r;
+    const get = sizeVal;
     const known = idx.filter((i) => get(i) != null);
     if (!known.length) return void ($("#size-legend").innerHTML = "");
     const val = (/** @type {number} */ i) => /** @type {number} */ (get(i));
@@ -224,8 +220,7 @@ export function install(app) {
   }
 
   function drawGraph({ level, parent, links }) {
-    yRank = yearRank([...level.keys()].map((i) => N[i].y));
-    crRank = rankOf([...level.keys()].map(crScore));
+    sizeRank = screenRank([...level.keys()].map(sizeVal));
     drawSizeLegend([...level.keys()]);
     const { width, height } = svg.node().getBoundingClientRect();
     const cx = width / 2,
@@ -327,7 +322,7 @@ export function install(app) {
     const R = (n) => radius(n.i) + (n.d === 0 ? 3 : 0);
     // Remplissage : note (viridis), vignette BGG (cercle transparent posé sur l'image), sinon couleur de niveau.
     const fill = (n) => (state.fill === "av" ? ratingColor(N[n.i].av) : depthColor(n.d));
-    // Signaux par jeu : « + » verts (convoitise) au-dessus de la note, « − » rouges (revente) en dessous ;
+    // Signaux par jeu, hors de la bulle : « + » verts (convoitise) juste au-dessus, « − » rouges (revente) juste en dessous ;
     // « + » : 1 en bas de l'intervalle, 3 en haut ; « − » : l'inverse (3 en bas, 1 en haut).
     const sigLevel = (k, i) => {
       const [lo, hi] = app.sigInt[k];
@@ -335,12 +330,14 @@ export function install(app) {
       // revente : bas de l'intervalle (jeu gardé) = 3 « − », haut = 1
       return Math.min(3, 1 + Math.floor(3 * (k === "trade" ? 1 - t : t)));
     };
+    const RATE_FS = (n) => Math.min(12, R(n) * 0.6);
+    const SIG_FS = (n) => Math.max(9, Math.min(12, R(n) * 0.6));
     const sigText = (sel, mark, k, ch, sign) =>
       node
         .select(sel)
         .text((n) => (state.signals && mark(n.i) ? ch.repeat(sigLevel(k, n.i)) : ""))
-        .attr("y", (n) => sign * R(n) * (state.showRating ? 0.62 : 0.3))
-        .style("font-size", (n) => `${Math.max(8, Math.min(13, R(n) * 0.6)).toFixed(1)}px`);
+        .attr("y", (n) => sign * (R(n) + 0.5 * SIG_FS(n) + 1))
+        .style("font-size", (n) => `${SIG_FS(n).toFixed(1)}px`);
     // Sur une vignette, le contour garde la couleur de niveau (descendance).
     node
       .select("circle.bubble")
@@ -361,7 +358,9 @@ export function install(app) {
     node
       .select("text.rating")
       .text((n) => (state.showRating ? N[n.i].av.toFixed(1) : ""))
-      .style("font-size", (n) => `${Math.min(12, R(n) * 0.72).toFixed(1)}px`)
+      // Note en bas de la bulle (le centre reste libre pour la vignette).
+      .style("font-size", (n) => `${RATE_FS(n).toFixed(1)}px`)
+      .attr("y", (n) => R(n) - 0.55 * RATE_FS(n) - 1)
       .style("fill", (n) => (img(n) ? "#fff" : textOn(fill(n))));
     node
       .select("text.label")
@@ -425,7 +424,7 @@ export function install(app) {
       .force("charge", d3.forceManyBody().strength(nodes.length > 120 ? -90 : -180))
       .force(
         "collide",
-        d3.forceCollide((n) => radius(n.i) + 3),
+        d3.forceCollide((n) => radius(n.i) + (state.signals ? 8 : 3)), // + et − posés hors de la bulle,
       )
       .force("radial", d3.forceRadial((n) => n.d * 95, width / 2, height / 2).strength(0.25))
       .on("tick", ticked);
