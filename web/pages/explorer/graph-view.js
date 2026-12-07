@@ -88,6 +88,19 @@ export function install(app) {
       `${dot(lo)}<span>${fmt(val(lo))}</span><span class="arrow">→</span>${dot(hi)}<span>${fmt(val(hi))}</span>` +
       `<span class="px">(${radius(lo).toFixed(0)} à ${radius(hi).toFixed(0)} px)</span>`;
   }
+  // Légende des liens : plus faible et plus forte ressemblance s du graphe affiché, avec l'épaisseur correspondante.
+  const LW_MIN = 0.8,
+    LW_MAX = 7;
+  function drawLinkLegend(/** @type {{s: number}[]} */ lk) {
+    if (lk.length < 2) return void ($("#link-legend").innerHTML = "");
+    const ss = lk.map((l) => l.s);
+    const bar = (/** @type {number} */ w) =>
+      `<svg width="22" height="10" aria-hidden="true"><line x1="1" y1="5" x2="21" y2="5" stroke-width="${w}"/></svg>`;
+    const f = (/** @type {number} */ x) => x.toFixed(2).replace(".", ",");
+    $("#link-legend").innerHTML =
+      `<span>liens</span>${bar(LW_MIN)}<span>s ${f(Math.min(...ss))}</span><span class="arrow">→</span>` +
+      `${bar(LW_MAX)}<span>s ${f(Math.max(...ss))}</span>`;
+  }
   $("#size-row").addEventListener("click", (e) => {
     const b = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest("[data-size]"));
     if (!b || b.dataset.size === state.size) return;
@@ -105,7 +118,10 @@ export function install(app) {
   };
 
   // --- Infobulles -------------------------------------------------------------------------------
+  // Fiche épinglée (clic sur un lien) : le survol ne la remplace pas ; fermée par ×, Échap, clic dans le vide ou redessin.
+  let pinned = null;
   function tipShow(html, e) {
+    if (pinned) return;
     tip.innerHTML = html;
     tip.hidden = false;
     tipMove(e);
@@ -132,17 +148,32 @@ export function install(app) {
   }
   const tipMove = (e) => placeTip(tip, e);
   function tipHide() {
+    if (pinned) return;
     tip.hidden = true;
   }
+  function unpin() {
+    if (!pinned) return;
+    pinned = null;
+    tip.classList.remove("pinned");
+    gLinks.selectAll("line").classed("pinned", false);
+    tipHide();
+  }
+  function pinLink(l, e) {
+    unpin();
+    tipShow(
+      `<button type="button" class="tip-close" aria-label="Fermer">×</button>${linkTip(l.source.i, l.target.i, l.s, true)}`,
+      e,
+    );
+    pinned = l;
+    tip.classList.add("pinned");
+    gLinks.selectAll("line").classed("pinned", (x) => x === l);
+  }
+  tip.addEventListener("click", (e) => {
+    if (/** @type {HTMLElement} */ (e.target).closest(".tip-close")) unpin();
+  });
+  document.addEventListener("keydown", (e) => e.key === "Escape" && unpin());
+  svg.on("click.unpin", unpin);
 
-  const sharedNames = (key, u, v) => {
-    const A = ATTRS[key],
-      a = A.set[u];
-    return [...A.set[v]]
-      .filter((t) => a.has(t))
-      .map((t) => A.dict[t])
-      .sort();
-  };
   // « s = … (Cosinus IDF) · méca 0,8 · thème 0,2 · … » : décomposition par attribut pondéré.
   function breakdown(u, v) {
     const { parts } = pairDetail(u, v);
@@ -181,18 +212,49 @@ export function install(app) {
       (g.ds ? `<span class="ds">${escapeHtml(g.ds)}</span>` : "")
     );
   }
-  function linkTip(u, v, s) {
-    const list = (xs) => (xs.length ? xs.map(escapeHtml).join(", ") : "aucune");
+  // Pourquoi ce lien ? s = Σ_k w_k s_k : part de chaque attribut (w_k s_k / s), puis étiquettes communes, les plus rares
+  // d'abord (IDF décroissant : une mécanique que peu de jeux ont pèse plus). full (clic) : aussi les mécaniques propres
+  // à chaque jeu et des listes plus longues ; survol : version courte.
+  function linkTip(u, v, s, full = false) {
+    const { parts } = pairDetail(u, v);
     const w = attrWeights();
+    const byIdf = (k) => (a, b) => (ATTRS[k].idf ? ATTRS[k].idf[b] - ATTRS[k].idf[a] : 0);
+    const names = (k, ts, max) => {
+      const xs = [...ts].sort(byIdf(k)).map((t) => escapeHtml(ATTRS[k].dict[t]));
+      return xs.length ? xs.slice(0, max).join(", ") + (xs.length > max ? ` … (+${xs.length - max})` : "") : "aucune";
+    };
+    const max = full ? 40 : 8;
+    const keys = Object.keys(parts);
+    const contrib = keys.map((k) => w[k] * parts[k]);
+    const tot = contrib.reduce((a, b) => a + b, 0) || 1;
+    const why =
+      `<div class="why">` +
+      keys
+        .map(
+          (k, j) =>
+            `<span>${ATTRS[k].short}</span><span class="bar" style="width:${((100 * contrib[j]) / tot).toFixed(0)}%"></span>` +
+            `<span class="num">${Math.round((100 * contrib[j]) / tot)} % · s ${parts[k].toFixed(2)} ×${w[k].toFixed(2)}</span>`,
+        )
+        .join("") +
+      `</div>`;
     const commons = ATTR_KEYS.filter((k) => w[k] > 0 || k === "m" || k === "c")
       .map((k) => {
-        const xs = sharedNames(k, u, v);
-        return `<span class="tg"><b>${ATTRS[k].label} en commun (${xs.length})</b> : ${list(xs)}</span>`;
+        const A = ATTRS[k];
+        const shared = [...A.set[u]].filter((t) => A.set[v].has(t));
+        let html = `<span class="tg"><b>${A.label} en commun (${shared.length})</b> : ${names(k, shared, max)}</span>`;
+        if (full && k === "m") {
+          const only = (a, b) => [...A.set[a]].filter((t) => !A.set[b].has(t));
+          html +=
+            `<span class="tg only"><b>Seulement ${escapeHtml(N[u].n)}</b> : ${names(k, only(u, v), 12)}</span>` +
+            `<span class="tg only"><b>Seulement ${escapeHtml(N[v].n)}</b> : ${names(k, only(v, u), 12)}</span>`;
+        }
+        return html;
       })
       .join("");
     return (
       `<b>${escapeHtml(N[u].n)} ↔ ${escapeHtml(N[v].n)}</b><br>s = ${s.toFixed(3)} (${METRICS[state.metric].label})` +
-      `<br>${escapeHtml(breakdown(u, v))}${commons}`
+      `${why}${commons}` +
+      (full ? "" : `<span class="tg only">Cliquer le lien pour garder cette fiche ouverte.</span>`)
     );
   }
 
@@ -220,6 +282,7 @@ export function install(app) {
   }
 
   function drawGraph({ level, parent, links }) {
+    unpin();
     sizeRank = screenRank([...level.keys()].map(sizeVal));
     drawSizeLegend([...level.keys()]);
     const { width, height } = svg.node().getBoundingClientRect();
@@ -268,12 +331,12 @@ export function install(app) {
     }
     const lk = links.map((l) => ({ ...l }));
 
-    const sMin = d3.min(lk, (l) => l.s) ?? 0;
-    const lw = d3
-      .scaleLinear()
-      .domain([Math.min(sMin, 0.99), 1])
-      .range([0.6, 4])
-      .clamp(true);
+    // Épaisseur et opacité des liens : rang de s parmi les liens affichés (comme la taille des bulles) ;
+    // liens croisés (pointillés) sur la même échelle, plus fins.
+    const sRank = screenRank(lk.map((l) => l.s));
+    const lw = (l) => (l.cross ? 0.6 : 1) * (LW_MIN + (LW_MAX - LW_MIN) * sRank(l.s));
+    const lop = (l) => 0.35 + 0.6 * sRank(l.s);
+    drawLinkLegend(lk);
     const lkey = (l) => key(l.source.i ?? l.source, l.target.i ?? l.target);
 
     const link = gLinks
@@ -281,13 +344,19 @@ export function install(app) {
       .data(lk, lkey)
       .join("line")
       .attr("class", (l) => `link${l.cross ? " cross" : ""}`)
-      .attr("stroke-width", (l) => (l.cross ? 0.8 : lw(l.s)));
+      .attr("stroke-width", lw)
+      .attr("stroke-opacity", lop)
+      .classed("pinned", (l) => pinned != null && lkey(l) === lkey(pinned));
     // Zone de survol élargie (trait transparent de 9 px) : mécaniques et catégories communes.
     const hit = gHits
       .selectAll("line")
       .data(lk, lkey)
       .join("line")
       .attr("class", "hit")
+      .on("click", (e, l) => {
+        e.stopPropagation();
+        pinLink(l, e);
+      })
       .on("mouseenter", (e, l) => {
         link.classed("hover", (x) => x === l);
         tipShow(linkTip(l.source.i, l.target.i, l.s), e);

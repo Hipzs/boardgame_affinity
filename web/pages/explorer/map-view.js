@@ -265,6 +265,7 @@ export function install(app) {
     // Remplissage (Descendant / Note / Image) : sur les deux vues ; taille et légende : sur le graphe seulement.
     $("#size-row").hidden = v !== "graph";
     $("#size-legend").hidden = v !== "graph";
+    $("#link-legend").hidden = v !== "graph";
     $("#fam-btn").hidden = v !== "map";
     // la note écrite et les liens croisés n'existent que sur le graphe
     $("#show-rating").hidden = $("#cross").hidden = v !== "graph";

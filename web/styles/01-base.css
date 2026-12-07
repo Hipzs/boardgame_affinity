@@ -448,8 +448,53 @@ button.preset.on {
   stroke-width: 9px;
   cursor: help;
 }
-#graph .link.hover {
+#graph .link.hover,
+#graph .link.pinned {
   stroke: var(--accent);
+  stroke-opacity: 1;
+}
+/* Écran tactile : zone de toucher des liens plus large. */
+@media (pointer: coarse) {
+  #graph .hit {
+    stroke-width: 18px;
+  }
+}
+/* Fiche « Pourquoi ce lien ? » épinglée au clic : cliquable (bouton fermer), défilable. */
+.tip.pinned {
+  pointer-events: auto;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.tip .tip-close {
+  float: right;
+  margin: -2px -4px 0 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.tip .why {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 6px;
+  align-items: center;
+  margin: 4px 0 2px;
+  font-size: 0.76rem;
+}
+.tip .why .bar {
+  height: 7px;
+  border-radius: 3px;
+  background: var(--accent);
+  min-width: 1px;
+}
+.tip .why .num {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+.tip .tg .only {
+  opacity: 0.8;
 }
 #map .pt {
   stroke: none;

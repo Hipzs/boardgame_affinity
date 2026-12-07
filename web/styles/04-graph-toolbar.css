@@ -70,11 +70,13 @@
   display: flex;
 }
 #size-row[hidden],
-#size-legend[hidden] {
+#size-legend[hidden],
+#link-legend[hidden] {
   display: none;
 }
-/* Légende : plus petite et plus grosse bulle du graphe affiché. */
-#size-legend {
+/* Légendes : plus petite et plus grosse bulle, lien le plus fin et le plus épais du graphe affiché. */
+#size-legend,
+#link-legend {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -85,11 +87,16 @@
   font-size: 0.78rem;
   color: var(--text);
 }
-#size-legend:empty {
+#size-legend:empty,
+#link-legend:empty {
   display: none;
 }
-#size-legend svg {
+#size-legend svg,
+#link-legend svg {
   flex: none;
+}
+#link-legend line {
+  stroke: var(--link);
 }
 #size-legend circle {
   fill: none;
@@ -97,7 +104,9 @@
   stroke-width: 1.5;
 }
 #size-legend .arrow,
-#size-legend .px {
+#size-legend .px,
+#link-legend .arrow,
+#link-legend .px {
   color: var(--muted);
 }
 #view-switch .msg {

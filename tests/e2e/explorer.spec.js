@@ -103,3 +103,22 @@ test("voisins ↔ profondeur : le budget pousse l'autre curseur", async ({ page 
   await expect(page.locator("#depth-out")).toHaveText("3");
   await expect(page.locator("#k-out")).toHaveText("6"); // 15 voisins impossibles à profondeur 3
 });
+
+test("lien : épaisseur par rang (légende), clic = fiche « pourquoi » épinglée, fermée par ×", async ({ page }) => {
+  await expect(page.locator("#link-legend")).toContainText("liens");
+  const ws = await page
+    .locator("#graph line.link")
+    .evaluateAll((ls) => ls.map((l) => Number(l.getAttribute("stroke-width"))));
+  expect(Math.max(...ws)).toBeGreaterThan(Math.min(...ws));
+  await page.locator("#graph line.hit").first().dispatchEvent("click");
+  const tip = page.locator("#tooltip");
+  await expect(tip).toHaveClass(/pinned/);
+  await expect(tip).toContainText("en commun");
+  await expect(tip).toContainText("Seulement");
+  await expect(page.locator("#graph line.link.pinned")).toHaveCount(1);
+  await page.locator("#graph g.node").first().dispatchEvent("mouseenter"); // le survol ne remplace pas la fiche
+  await expect(tip).toContainText("Seulement");
+  await tip.locator(".tip-close").click();
+  await expect(tip).toBeHidden();
+  await expect(page.locator("#graph line.link.pinned")).toHaveCount(0);
+});
