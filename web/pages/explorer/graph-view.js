@@ -2,7 +2,7 @@
 import { BUDGET, MAX_NODES, worst } from "../../lib/bfs.js";
 import { METRICS } from "../../lib/metrics.js";
 import { $, escapeHtml } from "../../ui/html.js";
-import { nodeRadius, yearRank, SIZE_MODES, SIZE_INFO } from "../../lib/node-size.js";
+import { nodeRadius, yearRank, rankOf, SIZE_MODES, SIZE_INFO } from "../../lib/node-size.js";
 
 export function install(app) {
   const {
@@ -41,9 +41,12 @@ export function install(app) {
 
   // Selon la bascule « Taille » (avis, poids, note, récent) ; rayon minimal de 11 px quand la note est écrite dans la bulle.
   // « Récent » : rang de l'année parmi les jeux affichés à l'écran, recalculé à chaque dessin du graphe (drawGraph).
+  // « Conv./rev. » : score centile convoitise − centile revente, rangé de même parmi les jeux affichés.
   let yRank = yearRank([]);
+  const crScore = (/** @type {number} */ i) => BEH.wish.pct[i] - BEH.trade.pct[i];
+  let crRank = rankOf([]);
   const radius = (i) => {
-    const r = nodeRadius(N[i], state.size, yRank);
+    const r = nodeRadius(N[i], state.size, { yRank, cr: crRank(crScore(i)) });
     return state.showRating ? Math.max(r, 11) : r;
   };
   // Bascule « Taille » (même style que Graphe / Carte), visible sur le graphe seulement.
@@ -188,6 +191,7 @@ export function install(app) {
 
   function drawGraph({ level, parent, links }) {
     yRank = yearRank([...level.keys()].map((i) => N[i].y));
+    crRank = rankOf([...level.keys()].map(crScore));
     const { width, height } = svg.node().getBoundingClientRect();
     const cx = width / 2,
       cy = height / 2;
