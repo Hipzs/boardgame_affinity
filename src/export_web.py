@@ -195,6 +195,16 @@ def expansion_lines(names, exps):
     return [ids.get(r, -1) for r in comp]
 
 
+THUMB = re.compile(r"^https://cf\.geekdo-images\.com/([^/]+)__small/img/([^/]+)=/fit-in/200x150/filters:strip_icc\(\)/(pic\d+\.\w+)$")
+
+
+def thumb_key(url):
+    """Vignette BGG (200×150) sous forme courte « clé/signature/fichier » ; l'URL est reconstruite par
+    web/lib/thumb.js. None si absente ou de forme inattendue."""
+    m = THUMB.match(url) if isinstance(url, str) else None
+    return "/".join(m.groups()) if m else None
+
+
 def excerpt(text, n=EXCERPT_CHARS):
     """Début de la description BGG : entités HTML décodées, espaces normalisés, coupé à une fin de phrase
     (ou à un mot) avant n caractères."""
@@ -214,7 +224,7 @@ def main():
     a = ap.parse_args()
 
     d = pd.read_csv(RAW / "details.csv")
-    r = pd.read_csv(RAW / "ratings.csv")[["id", "rank", "average", "bayes_average", "users_rated"]]
+    r = pd.read_csv(RAW / "ratings.csv")[["id", "rank", "average", "bayes_average", "users_rated", "thumbnail"]]
     d = d.merge(r, on="id", how="left")
     for k, (col, _) in LISTS.items():
         d[k] = d[col].map(parse_list)
@@ -274,6 +284,7 @@ def main():
                 "p": [num(row.minplayers), num(row.maxplayers)], "t": num(row.playingtime), "a": num(row.minage),
                 "w": round(float(w), 2) if w is not None and w == w and w > 0 else None,
                 "rk": int(row.rank) if row.rank == row.rank and row.rank > 0 else None,  # rang BGG (None : non classé)
+                "im": thumb_key(row.thumbnail),
                 "ds": excerpt(row.description),
                 "dv": dv, "ri": ri, "x": [exp_index[x] for x in ex], "xl": xl,
                 # comportement des joueurs (collections BGG) : possédé, à échanger, recherché, liste de souhaits

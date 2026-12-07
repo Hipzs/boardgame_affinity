@@ -58,10 +58,10 @@ test("empreinte explorateur", async ({ page }) => {
   await page.click("#emoji");
   out.emoji = await snap(page);
   await page.click("#show-rating");
-  await page.click("#color-rating");
+  await page.click('#fill-row [data-fill="av"]');
   out.rating = await snap(page);
   await page.click("#show-rating");
-  await page.click("#color-rating");
+  await page.click('#fill-row [data-fill="d"]');
   await page.click("#emoji");
 
   await page.selectOption("#metric", "jac");

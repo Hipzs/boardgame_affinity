@@ -29,8 +29,7 @@ export function install(app) {
     pressed("cross", state.cross);
     pressed("show-rating", state.showRating);
     app.drawSizeButtons();
-    pressed("color-rating", state.colorRating);
-    $("#legend-rating").hidden = !state.colorRating;
+    app.drawFillButtons();
     pressed("emoji", state.emoji);
     pressed("gems-btn", state.gems);
     $("#gem-row").hidden = !state.gems;

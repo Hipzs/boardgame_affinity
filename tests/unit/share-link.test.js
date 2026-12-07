@@ -9,7 +9,7 @@ const mkState = () => ({
   cross: false,
   tau: 0,
   showRating: false,
-  colorRating: false,
+  fill: "d",
   wRaw: { m: 100, c: 0, f: 0, d: 0 },
   metric: "cos",
   signals: true,
@@ -34,6 +34,7 @@ test("aller-retour : réglages, signaux et filtres identiques (accents compris)"
     wRaw: { m: 40, c: 30, f: 20, d: 10 },
     view: "map",
     size: "w",
+    fill: "img",
     cross: true,
     gems: false,
     gemBeta: 1.5,
@@ -58,6 +59,7 @@ test("aller-retour : réglages, signaux et filtres identiques (accents compris)"
   assert.equal(r.state.metric, "soft");
   assert.equal(r.state.view, "map");
   assert.equal(r.state.size, "w");
+  assert.equal(r.state.fill, "img");
   assert.equal(r.state.gems, false);
   assert.equal(r.state.tau, 0.25);
   assert.deepEqual(r.state.wRaw, { m: 40, c: 30, f: 20, d: 10 });
@@ -81,6 +83,9 @@ test("état par défaut : lien court ; décodage d'une chaîne illisible ou hors
   const r = decodeView(bad, mkF());
   assert.ok(r);
   assert.equal(r.state.size, "r", "taille absente ou inconnue : avis (défaut)");
+  assert.equal(r.state.fill, "d", "remplissage absent : couleur de niveau");
+  const old = decodeView(btoa(JSON.stringify({ cr: true })), mkF());
+  assert.equal(old?.state.fill, "av", "ancien lien « Couleur = note »");
   assert.equal(r.state.k, undefined);
   assert.equal(r.state.depth, 6);
   assert.equal(r.state.metric, undefined);

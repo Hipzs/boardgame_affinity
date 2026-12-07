@@ -22,7 +22,10 @@
   align-items: flex-end;
   gap: 4px;
 }
-/* Boutons d'affichage (note BGG, couleur = note), en haut à gauche */
+/* Boutons d'affichage (note BGG, remplissage Descendant / Note / Image, liens croisés…), en haut à gauche */
+#fill-row {
+  display: flex;
+}
 #view-opts {
   position: absolute;
   top: 10px;
@@ -36,10 +39,12 @@
   display: none;
 }
 #view-switch .view-btn,
+#fill-row .view-btn,
 #size-row .view-btn {
   background: var(--surface);
 }
 #view-switch .view-btn.on,
+#fill-row .view-btn.on,
 #size-row .view-btn.on {
   background: var(--accent);
 }
@@ -63,6 +68,10 @@
 }
 #size-row {
   display: flex;
+}
+#size-row[hidden],
+#size-legend[hidden] {
+  display: none;
 }
 /* Légende : plus petite et plus grosse bulle du graphe affiché. */
 #size-legend {

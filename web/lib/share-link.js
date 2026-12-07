@@ -5,6 +5,7 @@ import { serializeUI, deserializeUI } from "./ui-persistence.js";
 import { KS, D_MAX } from "./bfs.js";
 import { METRIC_KEYS } from "./metrics.js";
 import { SIZE_MODES } from "./node-size.js";
+import { FILL_MODES } from "./thumb.js";
 
 /** Séparateur entre l'identifiant BGG et l'état encodé. */
 export const SEP = "~";
@@ -68,7 +69,7 @@ export function encodeView({ state, sigInt, F }) {
     x: state.cross,
     t: state.tau,
     r: state.showRating,
-    cr: state.colorRating,
+    fi: state.fill === "d" ? undefined : state.fill,
     w: state.wRaw,
     m: state.metric,
     s: state.signals,
@@ -119,7 +120,6 @@ export function decodeView(share, F) {
   for (const [short, key] of [
     ["x", "cross"],
     ["r", "showRating"],
-    ["cr", "colorRating"],
     ["s", "signals"],
     ["e", "emoji"],
     ["g", "gems"],
@@ -128,6 +128,8 @@ export function decodeView(share, F) {
   if (METRIC_KEYS.includes(o.m)) st.metric = o.m;
   if (VIEWS.includes(o.v)) st.view = o.v;
   st.size = SIZE_MODES.includes(o.sz) ? o.sz : "r";
+  // Remplissage ; anciens liens : cr = true (« Couleur = note ») -> note.
+  st.fill = FILL_MODES.includes(o.fi) ? o.fi : o.cr ? "av" : "d";
   if (o.w && typeof o.w === "object") {
     /** @type {Record<string, number>} */
     const w = {};

@@ -1,6 +1,7 @@
 /* Signaux (convoitise, revente) : intervalles de centiles, préréglages, marquage. */
 import { createBandDrag } from "../../ui/dual-range.js";
-import { $ } from "../../ui/html.js";
+import { $, escapeHtml } from "../../ui/html.js";
+import { FILL_MODES, FILL_INFO } from "../../lib/thumb.js";
 
 export function install(app) {
   const { hideHelp, N, sigInt, sigActive, inInt, state, FS } = app;
@@ -123,10 +124,23 @@ export function install(app) {
     e.currentTarget.setAttribute("aria-pressed", state.showRating);
     if (state.center >= 0) app.render();
   });
-  $("#color-rating").addEventListener("click", (e) => {
-    state.colorRating = !state.colorRating;
-    e.currentTarget.setAttribute("aria-pressed", state.colorRating);
-    $("#legend-rating").hidden = !state.colorRating;
+  // Bascule de remplissage des bulles (Descendant / Note / Image), même style que Graphe / Carte.
+  function drawFillButtons() {
+    $("#fill-row").innerHTML = FILL_MODES.map(
+      (m) =>
+        `<button type="button" class="view-btn${state.fill === m ? " on" : ""}" data-fill="${m}" ` +
+        `aria-pressed="${state.fill === m}" data-help="${escapeHtml(FILL_INFO[m].help)}">${FILL_INFO[m].label}</button>`,
+    ).join("");
+    $("#legend-rating").hidden = state.fill !== "av";
+  }
+  app.drawFillButtons = drawFillButtons;
+  drawFillButtons();
+  $("#fill-row").addEventListener("click", (e) => {
+    const b = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest("[data-fill]"));
+    if (!b || b.dataset.fill === state.fill) return;
+    state.fill = b.dataset.fill;
+    drawFillButtons();
+    app.hideHelp();
     if (state.center >= 0) app.render();
   });
   $("#legend-rating .gradient").style.background = `linear-gradient(to right, ${d3

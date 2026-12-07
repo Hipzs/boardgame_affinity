@@ -87,7 +87,7 @@ export function install(app) {
     lastMap = m;
     if (changed) focusMap(); // la vue suit le jeu central sur la nouvelle carte
     drawMapAlphaButtons();
-    const ptFill = (i) => (state.colorRating ? app.ratingColor(N[i].av) : "var(--d4)");
+    const ptFill = (i) => (state.fill === "av" ? app.ratingColor(N[i].av) : "var(--d4)");
     mPts
       .selectAll("circle")
       .data(onMap, (i) => i)
@@ -140,7 +140,7 @@ export function install(app) {
       )
       .attr("r", (n) => (n.d === 0 ? 8 : 5.5) / mk)
       .attr("stroke-width", 1.5 / mk)
-      .attr("fill", (n) => (state.colorRating ? app.ratingColor(N[n.i].av) : depthColor(n.d)))
+      .attr("fill", (n) => (state.fill === "av" ? app.ratingColor(N[n.i].av) : depthColor(n.d)))
       .style("stroke", (n) => (state.signals && markTrade(n.i) ? "var(--sig-trade)" : null))
       .on("mouseenter", (e, n) => app.tipShow(app.nodeTip(n.i, n.d), e))
       .on("mousemove", app.tipMove)
@@ -262,7 +262,9 @@ export function install(app) {
     $("#graph").toggleAttribute("hidden", v !== "graph");
     $("#map").toggleAttribute("hidden", v !== "map");
     $("#map-alpha-row").hidden = v !== "map";
-    $("#size-box").hidden = v !== "graph";
+    // Remplissage (Descendant / Note / Image) : sur les deux vues ; taille et légende : sur le graphe seulement.
+    $("#size-row").hidden = v !== "graph";
+    $("#size-legend").hidden = v !== "graph";
     $("#fam-btn").hidden = v !== "map";
     // la note écrite et les liens croisés n'existent que sur le graphe
     $("#show-rating").hidden = $("#cross").hidden = v !== "graph";

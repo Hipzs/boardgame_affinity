@@ -492,6 +492,14 @@ button.preset.on {
   stroke-width: 1.5px;
   cursor: pointer;
 }
+#graph .node.on-img circle.bubble {
+  stroke-width: 2.5px;
+}
+#graph .node.on-img text.rating {
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.75);
+  stroke-width: 3px;
+}
 #graph .node.selected circle.bubble {
   stroke: var(--text) !important;
   stroke-width: 3px !important;

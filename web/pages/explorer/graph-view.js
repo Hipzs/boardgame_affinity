@@ -2,6 +2,7 @@
 import { BUDGET, MAX_NODES, worst } from "../../lib/bfs.js";
 import { METRICS } from "../../lib/metrics.js";
 import { $, escapeHtml } from "../../ui/html.js";
+import { thumbUrl } from "../../lib/thumb.js";
 import { nodeRadius, yearRank, rankOf, SIZE_MODES, SIZE_INFO, SIZE_FMT } from "../../lib/node-size.js";
 
 export function install(app) {
@@ -28,6 +29,17 @@ export function install(app) {
   const gLinks = root.append("g");
   const gHits = root.append("g");
   const gNodes = root.append("g");
+  // Vignettes BGG (bascule Descendant / Note / Image) : URL par jeu, découpées en disque (clip partagé, relatif à l'image).
+  const THUMB = N.map((g) => thumbUrl(g.im));
+  svg
+    .append("defs")
+    .append("clipPath")
+    .attr("id", "thumb-clip")
+    .attr("clipPathUnits", "objectBoundingBox")
+    .append("circle")
+    .attr("cx", 0.5)
+    .attr("cy", 0.5)
+    .attr("r", 0.5);
   const zoom = d3
     .zoom()
     .scaleExtent([0.2, 5])
@@ -47,7 +59,8 @@ export function install(app) {
   let crRank = rankOf([]);
   const radius = (i) => {
     const r = nodeRadius(N[i], state.size, { yRank, cr: crRank(crScore(i)) });
-    return state.showRating ? Math.max(r, 11) : r;
+    // minimum 11 px si la note est écrite dans la bulle, 10 px pour qu'une vignette reste lisible
+    return Math.max(r, state.showRating ? 11 : 0, state.fill === "img" && THUMB[i] ? 10 : 0);
   };
   // Bascule « Taille » (même style que Graphe / Carte), visible sur le graphe seulement.
   function drawSizeButtons() {
@@ -290,11 +303,13 @@ export function install(app) {
         tipHide();
       });
 
+    const img = (n) => (state.fill === "img" ? THUMB[n.i] : null);
     const node = gNodes
       .selectAll("g.node")
       .data(nodes, (n) => n.i)
       .join((enter) => {
         const g = enter.append("g");
+        g.append("image").attr("class", "thumb").attr("clip-path", "url(#thumb-clip)");
         g.append("circle").attr("class", "bubble");
         g.append("text").attr("class", "sig-plus").attr("dy", "0.35em");
         g.append("text").attr("class", "sig-minus").attr("dy", "0.35em");
@@ -306,10 +321,12 @@ export function install(app) {
         "class",
         (n) =>
           `node d${n.d}${n.i === state.selected ? " selected" : ""}` +
-          `${n.d === 0 && !app.pass[n.i] ? " filtered-out" : ""}`,
+          `${n.d === 0 && !app.pass[n.i] ? " filtered-out" : ""}` +
+          `${img(n) ? " on-img" : ""}`,
       );
     const R = (n) => radius(n.i) + (n.d === 0 ? 3 : 0);
-    const fill = (n) => (state.colorRating ? ratingColor(N[n.i].av) : depthColor(n.d));
+    // Remplissage : note (viridis), vignette BGG (cercle transparent posé sur l'image), sinon couleur de niveau.
+    const fill = (n) => (state.fill === "av" ? ratingColor(N[n.i].av) : depthColor(n.d));
     // Signaux par jeu : « + » verts (convoitise) au-dessus de la note, « − » rouges (revente) en dessous ;
     // « + » : 1 en bas de l'intervalle, 3 en haut ; « − » : l'inverse (3 en bas, 1 en haut).
     const sigLevel = (k, i) => {
@@ -324,14 +341,28 @@ export function install(app) {
         .text((n) => (state.signals && mark(n.i) ? ch.repeat(sigLevel(k, n.i)) : ""))
         .attr("y", (n) => sign * R(n) * (state.showRating ? 0.62 : 0.3))
         .style("font-size", (n) => `${Math.max(8, Math.min(13, R(n) * 0.6)).toFixed(1)}px`);
-    node.select("circle.bubble").attr("r", R).attr("fill", fill);
+    // Sur une vignette, le contour garde la couleur de niveau (descendance).
+    node
+      .select("circle.bubble")
+      .attr("r", R)
+      .attr("fill", (n) => (img(n) ? "none" : fill(n)))
+      .style("stroke", (n) => (img(n) ? depthColor(n.d) : null));
+    node
+      .select("image.thumb")
+      .attr("href", (n) => img(n))
+      .attr("display", (n) => (img(n) ? null : "none"))
+      .attr("x", (n) => -R(n))
+      .attr("y", (n) => -R(n))
+      .attr("width", (n) => 2 * R(n))
+      .attr("height", (n) => 2 * R(n))
+      .attr("preserveAspectRatio", "xMidYMid slice");
     sigText("text.sig-plus", markWish, "wish", "+", -1);
     sigText("text.sig-minus", markTrade, "trade", "−", 1);
     node
       .select("text.rating")
       .text((n) => (state.showRating ? N[n.i].av.toFixed(1) : ""))
       .style("font-size", (n) => `${Math.min(12, R(n) * 0.72).toFixed(1)}px`)
-      .style("fill", (n) => textOn(fill(n)));
+      .style("fill", (n) => (img(n) ? "#fff" : textOn(fill(n))));
     node
       .select("text.label")
       .attr("x", (n) => R(n) + 5)
