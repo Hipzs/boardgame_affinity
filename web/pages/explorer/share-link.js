@@ -10,11 +10,13 @@ export function install(app) {
   const pressed = (/** @type {string} */ id, /** @type {boolean} */ on) =>
     $(`#${id}`).setAttribute("aria-pressed", String(on));
 
-  /** Applique un état partagé aux réglages, aux filtres et à l'interface, puis recalcule (applyFilters). */
+  /** Applique un état partagé aux réglages, aux filtres et à l'interface, puis recalcule (applyFilters).
+   * Renvoie les autres jeux au centre (indices), à passer à setCenter avec le jeu choisi. */
   function applyShare(/** @type {string} */ share) {
     const r = decodeView(share, FS);
-    if (!r) return;
-    const { view, metric, ...rest } = r.state;
+    if (!r) return [];
+    const { view, metric, extraIds, ...rest } = r.state;
+    const extra = (extraIds || []).map((id) => app.ds.byId.get(id)).filter((j) => j !== undefined);
     Object.assign(state, rest);
     if (state.k && worst(state.k, state.depth) > BUDGET) state.depth = maxDepth(state.k);
     if (r.sigInt) for (const k of Object.keys(r.sigInt)) sigInt[k] = r.sigInt[k];
@@ -48,6 +50,7 @@ export function install(app) {
     if (metric) app.setMetric(metric);
     app.applyFilters();
     if (view && view !== state.view) app.setView(view);
+    return extra;
   }
 
   const btn = $("#share-btn");
@@ -55,7 +58,7 @@ export function install(app) {
     const id = N[state.center]?.id;
     if (id === undefined) return;
     app.readFilters(); // saisie en cours (anti-rebond) incluse
-    const url = `${location.origin}${location.pathname}#${id}${SEP}${encodeView({ state, sigInt, F: FS })}`;
+    const url = `${location.origin}${location.pathname}#${id}${SEP}${encodeView({ state, sigInt, F: FS, extraIds: state.extra.map((j) => N[j].id) })}`;
     let ok = true;
     try {
       await navigator.clipboard.writeText(url);

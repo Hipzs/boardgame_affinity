@@ -51,3 +51,23 @@ test("expand : troncature au budget", () => {
   assert.ok(r.truncated);
   assert.equal(r.level.size, MAX_NODES);
 });
+
+test("expand : plusieurs centres au niveau 0, voisins communs au niveau 1 reliés à chaque centre", () => {
+  // centres 0 et 100 ; voisins communs 50 (s = 0,8 / 0,6) et 51 (0,3 / 0,9)
+  const list = [
+    [50, 0.6, [0.8, 0.6]],
+    [51, 0.3, [0.3, 0.9]],
+  ];
+  const r = expand({ center: 0, k: 2, depth: 2, cross: false, tau: 0 }, toy, { centers: [0, 100], list });
+  assert.equal(r.level.get(0), 0);
+  assert.equal(r.level.get(100), 0);
+  assert.equal(r.level.get(50), 1);
+  assert.equal(r.level.get(51), 1);
+  assert.deepEqual(r.parent.get(50), [0, 0.8]);
+  assert.deepEqual(r.parent.get(51), [100, 0.9]);
+  assert.equal(r.links.filter((l) => l.target === 50 || l.target === 51).length, 4);
+  assert.equal(r.level.get(52), 2); // niveau 2 : parcours habituel depuis le niveau 1 (toy : 51 -> 52, 53)
+  const cut = expand({ center: 0, k: 2, depth: 1, cross: false, tau: 0.5 }, toy, { centers: [0, 100], list });
+  assert.equal(cut.pruned, 1);
+  assert.ok(!cut.level.has(51));
+});

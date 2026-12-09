@@ -5,12 +5,15 @@ import { createGameCombobox } from "../../ui/game-combobox.js";
 
 export function install(app) {
   const { D, N, EMO, state, label, resolve, matchGames } = app;
-  Object.assign(app, { setCenter, setOpt, drawKD }); // fonctions : disponibles dès le début (hissées)
+  Object.assign(app, { setCenter, setOpt, drawKD, addCenter, removeCenter, drawCenters }); // fonctions : disponibles dès le début (hissées)
   // --- Contrôles ------------------------------------------------------------------------------
-  function setCenter(i) {
+  /** Nouveau jeu choisi ; extra : autres jeux au centre (par défaut aucun : une recherche repart d'un seul jeu). */
+  function setCenter(i, extra = []) {
     if (app.pick) app.endPick();
     state.center = i;
+    state.extra = extra.filter((j) => j !== i).slice(0, MAX_CENTERS - 1);
     state.selected = i;
+    drawCenters();
     $("#search").value = label(i);
     $("#search-msg").textContent = "";
     $("#search-msg").classList.remove("err");
@@ -23,6 +26,63 @@ export function install(app) {
     app.render(); // le zoom courant est conservé : app.render() replace le nouveau centre au milieu sans saut
     if (state.view === "map") app.focusMap();
   }
+  // --- Plusieurs jeux au centre (4 au plus) : voisins communs, ET (min) ou Moyenne des ressemblances ---------------
+  const MAX_CENTERS = 4;
+  function addCenter(i) {
+    if (app.isCenter(i) || state.extra.length >= MAX_CENTERS - 1) return;
+    state.extra = [...state.extra, i];
+    drawCenters();
+    app.render();
+  }
+  function removeCenter(i) {
+    if (!app.isCenter(i) || !state.extra.length) return;
+    if (i === state.center) {
+      const [next, ...rest] = state.extra;
+      return setCenter(next, rest);
+    }
+    state.extra = state.extra.filter((j) => j !== i);
+    if (state.selected === i) state.selected = state.center;
+    drawCenters();
+    app.render();
+  }
+  const AGG_HELP = {
+    min: "ET : un jeu doit ressembler à tous les jeux du centre ; score = la plus faible de ses ressemblances (min).",
+    mean: "Moyenne : score = moyenne des ressemblances aux jeux du centre ; un jeu très proche de l'un peut compenser un autre.",
+  };
+  function drawCenters() {
+    const bar = $("#centers-bar");
+    bar.hidden = !state.extra.length;
+    if (!state.extra.length) return void (bar.innerHTML = "");
+    bar.innerHTML =
+      `<span class="cb-title" data-help="Graphe des voisins communs à ces jeux : ils sont épinglés autour du milieu, les jeux qui leur ressemblent au niveau 1 entre eux.">Au centre</span>` +
+      app
+        .centers()
+        .map(
+          (c) =>
+            `<span class="chip on center-chip">${escapeHtml(N[c].n)}<button type="button" class="cb-x" data-rm="${c}" aria-label="Retirer ${escapeHtml(N[c].n)} du centre">×</button></span>`,
+        )
+        .join("") +
+      `<span class="presets seg" role="group" aria-label="Combinaison">` +
+      ["min", "mean"]
+        .map(
+          (a) =>
+            `<button type="button" class="view-btn${state.agg === a ? " on" : ""}" data-agg="${a}" aria-pressed="${state.agg === a}" data-help="${escapeHtml(AGG_HELP[a])}">${a === "min" ? "ET" : "Moyenne"}</button>`,
+        )
+        .join("") +
+      `</span>`;
+  }
+  $("#centers-bar").addEventListener("click", (e) => {
+    const t = /** @type {HTMLElement} */ (e.target);
+    const rm = /** @type {HTMLElement | null} */ (t.closest("[data-rm]"));
+    const ag = /** @type {HTMLElement | null} */ (t.closest("[data-agg]"));
+    app.hideHelp();
+    if (rm) removeCenter(Number(rm.dataset.rm));
+    else if (ag && ag.dataset.agg !== state.agg) {
+      state.agg = ag.dataset.agg === "mean" ? "mean" : "min";
+      drawCenters();
+      app.render();
+    }
+  });
   function go() {
     const i = resolve($("#search").value);
     if (i < 0) {

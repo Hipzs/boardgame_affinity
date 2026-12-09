@@ -17,19 +17,25 @@ export function install(app) {
     /* stockage indisponible : on part des valeurs par défaut */
   }
   const fromShare = share || saved.share; // lien partagé, sinon vue mémorisée
+  let extra = [];
   if (fromShare)
-    app.applyShare(fromShare); // réglages et filtres (applique aussi les filtres)
+    extra = app.applyShare(fromShare); // réglages et filtres (applique aussi les filtres) ; autres jeux au centre
   else app.applyFilters(); // filtres actifs dès le départ (signaux « Convoité, gardé » filtrés par défaut)
   const byDefault = resolve("Terraforming Mars"); // jeu affiché par défaut
   const start = [idOf(id), share ? -1 : idOf(saved.id), byDefault].find((j) => j >= 0);
-  app.setCenter(start ?? 0);
+  // Les autres jeux au centre ne valent que pour le jeu de la vue partagée ou mémorisée.
+  const keep = share ? start === idOf(id) : start === idOf(saved.id);
+  app.setCenter(start ?? 0, keep ? extra : []);
 
   function saveView() {
     const gid = N[state.center]?.id;
     if (gid === undefined) return;
     try {
       app.readFilters(); // saisie en cours (anti-rebond) incluse
-      sessionStorage.setItem(VIEW_KEY, `${gid}${SEP}${encodeView({ state, sigInt, F: FS })}`);
+      sessionStorage.setItem(
+        VIEW_KEY,
+        `${gid}${SEP}${encodeView({ state, sigInt, F: FS, extraIds: state.extra.map((j) => N[j].id) })}`,
+      );
     } catch {
       /* stockage plein ou indisponible : vue non mémorisée */
     }
@@ -43,8 +49,8 @@ export function install(app) {
   // jeu (et applique l'état si l'adresse est un lien partagé).
   window.addEventListener("hashchange", () => {
     const h = parseHash(location.hash);
-    if (h.share) app.applyShare(h.share);
+    const extra = h.share ? app.applyShare(h.share) : [];
     const j = idOf(h.id);
-    if (j >= 0 && (j !== state.center || h.share)) app.setCenter(j);
+    if (j >= 0 && (j !== state.center || h.share)) app.setCenter(j, extra);
   });
 }

@@ -49,6 +49,8 @@ export function createApp() {
   // --- État ---------------------------------------------------------------------------------
   const state = {
     center: -1,
+    extra: /** @type {number[]} */ ([]), // autres jeux au centre (« Plusieurs jeux au centre », 3 au plus)
+    agg: /** @type {"min" | "mean"} */ ("min"), // combinaison des ressemblances aux jeux du centre : min (ET, ressemble à tous) ou mean (moyenne)
     selected: -1,
     k: 5,
     depth: 2,
@@ -96,7 +98,29 @@ export function createApp() {
   // --- BFS ------------------------------------------------------------------------------------
   const key = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
   // Parcours en largeur : web/lib/bfs.js (voisins calculés avec les réglages courants).
-  const expand = () => expandL(state, (u) => neighbors(u));
+  // Plusieurs jeux au centre : le jeu choisi (state.center) puis state.extra ; niveau 1 = voisins communs.
+  const centers = () => [state.center, ...state.extra];
+  const isCenter = (/** @type {number} */ i) => i === state.center || state.extra.includes(i);
+  const multiNeighbors = (cfg = currentCfg()) =>
+    nbIndex.multiNeighbors(
+      centers(),
+      cfg,
+      {
+        gems: state.gems,
+        gemBeta: state.gemBeta,
+        noFranchise: FS.noFranchise,
+        noReimpl: FS.noReimpl,
+        noExpLine: FS.noExpLine,
+      },
+      app.pass,
+      state.agg,
+    );
+  const expand = () =>
+    expandL(
+      state,
+      (u) => neighbors(u),
+      state.extra.length ? { centers: centers(), list: multiNeighbors() } : undefined,
+    );
 
   Object.assign(app, {
     D,
@@ -129,6 +153,9 @@ export function createApp() {
     matchGames,
     key,
     expand,
+    centers,
+    isCenter,
+    multiNeighbors,
   });
   return app;
 }

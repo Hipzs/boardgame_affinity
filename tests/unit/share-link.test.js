@@ -100,3 +100,13 @@ test("décoder remet à zéro les filtres précédents", () => {
   assert.equal(F.req.m.size, 0);
   assert.equal(F.nums.tMax, null);
 });
+
+test("plusieurs jeux au centre : identifiants et combinaison conservés ; par défaut aucun, ET", () => {
+  const st = { ...mkState(), agg: "mean" };
+  const r = decodeView(encodeView({ state: st, sigInt: SIG, F: mkF(), extraIds: [342942, 379761] }), mkF());
+  assert.deepEqual(r?.state.extraIds, [342942, 379761]);
+  assert.equal(r?.state.agg, "mean");
+  const d = decodeView(encodeView({ state: mkState(), sigInt: SIG, F: mkF() }), mkF());
+  assert.deepEqual(d?.state.extraIds, []);
+  assert.equal(d?.state.agg, "min");
+});

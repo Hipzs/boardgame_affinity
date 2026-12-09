@@ -122,3 +122,20 @@ test("lien : épaisseur par rang (légende), clic = fiche « pourquoi » épingl
   await expect(tip).toBeHidden();
   await expect(page.locator("#graph line.link.pinned")).toHaveCount(0);
 });
+
+test("plusieurs jeux au centre : ajout depuis la fiche, ET / Moyenne, retrait", async ({ page }) => {
+  await page.locator("#graph g.node.d1").first().dispatchEvent("click");
+  const name = (await page.locator("#details h2").textContent()) || "";
+  await page.locator("#add-center").click();
+  const bar = page.locator("#centers-bar");
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText("Terraforming Mars");
+  await expect(bar).toContainText(name);
+  await expect(page.locator("#graph g.node.d0")).toHaveCount(2);
+  expect(await page.locator("#graph g.node.d1").count()).toBeGreaterThan(0);
+  await bar.locator('[data-agg="mean"]').click();
+  await expect(bar.locator('[data-agg="mean"]')).toHaveAttribute("aria-pressed", "true");
+  await bar.locator("[data-rm]").nth(1).click();
+  await expect(bar).toBeHidden();
+  await expect(page.locator("#graph g.node.d0")).toHaveCount(1);
+});

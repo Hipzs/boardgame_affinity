@@ -13,6 +13,7 @@ export function install(app) {
     const g = N[i];
     const c = N[state.center];
     const isCenter = i === state.center;
+    const sims = app.current.multi?.get(i);
     const p = app.current.parent.get(i);
 
     // Étiquettes du jeu cliqué : un clic active / retire le filtre correspondant à gauche (orange des deux côtés).
@@ -103,8 +104,17 @@ export function install(app) {
         <dt>Poids</dt><dd>${g.w ?? "non disponible"}</dd>
         <dt>Fiche</dt><dd><a href="https://boardgamegeek.com/boardgame/${g.id}" target="_blank" rel="noopener">BoardGameGeek</a></dd>
       </dl>
-      ${p ? `<p class="kv">Atteint via ${escapeHtml(N[p[0]].n)} : ${sBreak}</p>` : ""}
-      ${isCenter && !app.pass[i] ? `<p class="kv">Ce jeu ne passe pas les filtres (affiché car choisi).</p>` : ""}
+      ${
+        sims
+          ? `<p class="kv">Ressemblance aux jeux du centre : ${app
+              .centers()
+              .map((c, j) => `${escapeHtml(N[c].n)} ${sims[j].toFixed(2)}`)
+              .join(" · ")}</p>`
+          : p
+            ? `<p class="kv">Atteint via ${escapeHtml(N[p[0]].n)} : ${sBreak}</p>`
+            : ""
+      }
+      ${app.isCenter(i) && !app.pass[i] ? `<p class="kv">Ce jeu ne passe pas les filtres (affiché car choisi).</p>` : ""}
       ${!isCenter ? `<p class="kv">Surlignées : communes avec ${escapeHtml(c.n)}</p>` : ""}
       <h3>Mécaniques</h3><div class="chips">${sharedChips("m", "mech")}</div>
       <h3>Catégories</h3><div class="chips">${sharedChips("c", "cat")}</div>
@@ -115,7 +125,15 @@ export function install(app) {
       ${expBlock}
       <h3>${Math.min(state.k, 50)} plus proches voisins${state.k > 50 ? " (50 premiers affichés)" : ""}</h3>
       <ol class="nb-list">${nb}</ol>
-      ${!isCenter ? `<p class="kv"><button type="button" id="recenter">Recentrer sur ce jeu</button></p>` : ""}`;
+      <p class="kv center-btns">${!isCenter ? `<button type="button" id="recenter">Recentrer sur ce jeu</button>` : ""}${
+        !app.isCenter(i) && state.extra.length < 3
+          ? ` <button type="button" id="add-center" data-help="Ajoute ce jeu au centre du graphe (4 jeux au plus) : le graphe montre alors les jeux qui ressemblent à tous les jeux du centre.">＋ Ajouter au centre</button>`
+          : ""
+      }${
+        app.isCenter(i) && state.extra.length
+          ? ` <button type="button" id="rm-center">− Retirer du centre</button>`
+          : ""
+      }</p>`;
     d.querySelectorAll(".nb-list li[data-i]").forEach((li) =>
       li.addEventListener("click", () => app.setCenter(+li.dataset.i)),
     );
@@ -150,6 +168,11 @@ export function install(app) {
     });
     const rc = d.querySelector("#recenter");
     if (rc) rc.addEventListener("click", () => app.setCenter(i));
+    d.querySelector("#add-center")?.addEventListener("click", () => {
+      app.hideHelp();
+      app.addCenter(i);
+    });
+    d.querySelector("#rm-center")?.addEventListener("click", () => app.removeCenter(i));
     const cb = d.querySelector("#coll-btn");
     if (cb)
       cb.addEventListener("click", () => {

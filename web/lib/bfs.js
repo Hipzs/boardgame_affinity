@@ -34,21 +34,47 @@ const pairKey = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 /**
  * @param {{center: number, k: number, depth: number, cross: boolean, tau: number}} params
  * @param {(u: number) => any[]} neighborsOf  top-K_MAX voisins de u
+ * @param {{centers: number[], list: any[][]}} [multi]  plusieurs jeux au centre : tous au niveau 0 ; le niveau 1 est
+ *   formé des k premiers de `list` (voisins communs [v, S, …, similarités par centre], score agrégé S ≥ τ), chacun relié
+ *   à chaque centre auquel il ressemble (s > 0) ; parent = le centre le plus proche. Puis parcours habituel.
  */
-export function expand({ center, k, depth, cross, tau }, neighborsOf) {
+export function expand({ center, k, depth, cross, tau }, neighborsOf, multi) {
   const level = new Map([[center, 0]]);
   const parent = new Map();
   const links = [];
   let frontier = [center];
   let truncated = false;
   let pruned = 0;
+  let d0 = 0;
+  if (multi && multi.centers.length > 1 && depth > 0) {
+    for (const c of multi.centers) level.set(c, 0);
+    const top = multi.list.slice(0, k);
+    const kept = top.filter(([, S]) => S >= tau);
+    pruned += top.length - kept.length;
+    frontier = [];
+    for (const e of kept) {
+      const v = e[0],
+        sims = e[e.length - 1];
+      let best = 0;
+      sims.forEach((/** @type {number} */ x, /** @type {number} */ j) => {
+        if (x > sims[best]) best = j;
+      });
+      level.set(v, 1);
+      parent.set(v, [multi.centers[best], sims[best]]);
+      sims.forEach((/** @type {number} */ x, /** @type {number} */ j) => {
+        if (x > 0) links.push({ source: multi.centers[j], target: v, s: x, cross: false, multi: j !== best });
+      });
+      frontier.push(v);
+    }
+    d0 = 1;
+  }
   // k plus proches voisins de u, puis seuil τ sur la similarité.
   const nbk = (/** @type {number} */ u) => {
     const top = neighborsOf(u).slice(0, k);
     const kept = top.filter(([, s]) => s >= tau);
     return [kept, top.length - kept.length];
   };
-  for (let d = 0; d < depth && frontier.length && !truncated; d++) {
+  for (let d = d0; d < depth && frontier.length && !truncated; d++) {
     const next = [];
     for (const u of frontier) {
       const [kept, cut] = /** @type {[any[], number]} */ (nbk(u));

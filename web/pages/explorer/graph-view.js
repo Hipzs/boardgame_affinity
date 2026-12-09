@@ -200,15 +200,24 @@ export function install(app) {
     ]
       .filter(Boolean)
       .join(" · ");
+    const sims = app.current.multi?.get(i);
+    const lm = sims
+      ? `<span class="tl">${state.agg === "min" ? "ET" : "Moyenne"} ${(state.agg === "min" ? Math.min(...sims) : sims.reduce((a, b) => a + b, 0) / sims.length).toFixed(2)} : ` +
+        app
+          .centers()
+          .map((c, j) => `${escapeHtml(N[c].n)} ${sims[j].toFixed(2)}`)
+          .join(" · ") +
+        `</span>`
+      : "";
     const l2 = [
       sig("wish", "convoitise"),
       sig("trade", "revente"),
-      level !== null ? (level === 0 ? "jeu choisi" : `niveau ${level}`) : null,
+      level !== null ? (level === 0 ? (state.extra.length ? "au centre" : "jeu choisi") : `niveau ${level}`) : null,
     ]
       .filter(Boolean)
       .join(" · ");
     return (
-      `<b>${escapeHtml(label(i))}</b><span class="tl">${l1}</span><span class="tl">${l2}</span>` +
+      `<b>${escapeHtml(label(i))}</b><span class="tl">${l1}</span>${lm}<span class="tl">${l2}</span>` +
       (g.ds ? `<span class="ds">${escapeHtml(g.ds)}</span>` : "")
     );
   }
@@ -261,13 +270,16 @@ export function install(app) {
   function render() {
     const ex = expand();
     const { level, parent, links, truncated, pruned } = ex;
-    app.current = { parent, level };
+    // Plusieurs jeux au centre : similarité de chaque voisin commun avec chaque centre (infobulles, détails).
+    const multi = new Map();
+    if (state.extra.length) for (const e of app.multiNeighbors()) multi.set(e[0], e[e.length - 1]);
+    app.current = { parent, level, multi };
     $("#tau-msg").textContent =
       state.tau > 0 ? `${pruned} lien${pruned > 1 ? "s" : ""} coupé${pruned > 1 ? "s" : ""}` : "";
     const nPass = app.pass.reduce((a, b) => a + b, 0);
     // Ligne sous Voisins / Profondeur : jeux affichés sur le maximum possible (pire cas W(k, d), budget 300).
     $("#kd-msg").textContent =
-      `${level.size - 1} / ${worst(state.k, state.depth)} jeux affichés (max ${BUDGET}), ${links.filter((l) => !l.cross).length} liens d'arbre` +
+      `${level.size - 1 - state.extra.length} / ${worst(state.k, state.depth)} jeux affichés (max ${BUDGET}), ${links.filter((l) => !l.cross).length} liens d'arbre` +
       (state.cross ? `, ${links.filter((l) => l.cross).length} liens croisés` : "") +
       (truncated ? ` · tronqué à ${MAX_NODES} jeux` : "") +
       ` · ${nPass} / ${N.length} jeux passent les filtres` +
@@ -294,9 +306,18 @@ export function install(app) {
     // 1) on reprend les positions de la simulation précédente, translatées pour que le nouveau centre soit au milieu ;
     // 2) un nœud nouveau naît à côté de son parent (ordre BFS : le parent est déjà placé).
     const prev = new Map(sim ? sim.nodes().map((n) => [n.i, n]) : []);
+    // Jeux au centre : épinglés sur un cercle de rayon 110 px autour du milieu (seul : au milieu), le jeu choisi à gauche.
+    const CS = app.centers();
+    const multi = CS.length > 1;
+    const spot = new Map(
+      CS.map((c, j) => {
+        const a = Math.PI + (2 * Math.PI * j) / CS.length;
+        return [c, multi ? { x: cx + 110 * Math.cos(a), y: cy + 110 * Math.sin(a) } : { x: cx, y: cy }];
+      }),
+    );
     const pc = prev.get(state.center);
-    const dx = pc ? cx - pc.x : 0,
-      dy = pc ? cy - pc.y : 0;
+    const dx = pc ? spot.get(state.center).x - pc.x : 0,
+      dy = pc ? spot.get(state.center).y - pc.y : 0;
     const placed = new Map();
     const nodes = [...level.keys()].map((i) => {
       const n = { i, d: level.get(i) };
@@ -305,8 +326,8 @@ export function install(app) {
         n.x = o.x + dx;
         n.y = o.y + dy;
       } else if (n.d === 0) {
-        n.x = cx;
-        n.y = cy;
+        n.x = spot.get(i).x;
+        n.y = spot.get(i).y;
       } else {
         const p = placed.get(parent.get(i)[0]) || { x: cx, y: cy };
         const a = Math.random() * 2 * Math.PI;
@@ -316,8 +337,8 @@ export function install(app) {
       n.vx = 0;
       n.vy = 0;
       if (n.d === 0) {
-        n.fx = cx;
-        n.fy = cy;
+        n.fx = spot.get(i).x;
+        n.fy = spot.get(i).y;
       }
       placed.set(i, n);
       return n;
@@ -495,7 +516,13 @@ export function install(app) {
         "collide",
         d3.forceCollide((n) => radius(n.i) + (state.signals ? 8 : 3)), // + et − posés hors de la bulle,
       )
-      .force("radial", d3.forceRadial((n) => n.d * 95, width / 2, height / 2).strength(0.25))
+      // Plusieurs centres : les voisins communs (niveau 1) au milieu, entre les centres ; les niveaux suivants autour.
+      .force(
+        "radial",
+        d3
+          .forceRadial((n) => (multi ? (n.d <= 1 ? 0 : 110 + (n.d - 1) * 95) : n.d * 95), width / 2, height / 2)
+          .strength((n) => (multi && n.d === 1 ? 0.04 : 0.25)),
+      )
       .on("tick", ticked);
     // Dessin immédiat aux positions initiales : sinon les éléments nouveaux restent une frame en (0,0).
     ticked();

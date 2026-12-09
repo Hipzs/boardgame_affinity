@@ -50,10 +50,11 @@ function prune(v) {
 
 /**
  * Réglages de la vue -> chaîne partageable.
- * @param {{state: any, sigInt: Record<string, number[]>, F: any}} p
- *   state : état de l'explorateur ; sigInt : intervalles de centiles ; F : FilterState
+ * @param {{state: any, sigInt: Record<string, number[]>, F: any, extraIds?: number[]}} p
+ *   state : état de l'explorateur ; sigInt : intervalles de centiles ; F : FilterState ;
+ *   extraIds : identifiants BGG des autres jeux au centre (« Plusieurs jeux au centre »)
  */
-export function encodeView({ state, sigInt, F }) {
+export function encodeView({ state, sigInt, F, extraIds = [] }) {
   const f = serializeUI(F, { selected: -1, expanded: {}, showAll: false, sort: "" });
   /** @type {Record<string, any>} */
   const fv = { ...f };
@@ -78,6 +79,8 @@ export function encodeView({ state, sigInt, F }) {
     gb: state.gemBeta,
     v: state.view,
     sz: state.size === "r" ? undefined : state.size,
+    cx: extraIds,
+    ag: state.agg === "mean" ? "mean" : undefined,
     sig: sigInt,
     sf: F.sigFilter,
     nf: F.noFranchise,
@@ -128,6 +131,9 @@ export function decodeView(share, F) {
   if (METRIC_KEYS.includes(o.m)) st.metric = o.m;
   if (VIEWS.includes(o.v)) st.view = o.v;
   st.size = SIZE_MODES.includes(o.sz) ? o.sz : "r";
+  // Autres jeux au centre (identifiants BGG, 3 au plus) et combinaison (ET par défaut).
+  st.extraIds = Array.isArray(o.cx) ? o.cx.filter((/** @type {any} */ x) => Number.isInteger(x)).slice(0, 3) : [];
+  st.agg = o.ag === "mean" ? "mean" : "min";
   // Remplissage ; anciens liens : cr = true (« Couleur = note ») -> note.
   st.fill = FILL_MODES.includes(o.fi) ? o.fi : o.cr ? "av" : "d";
   if (o.w && typeof o.w === "object") {

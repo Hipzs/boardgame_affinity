@@ -589,3 +589,40 @@ footer {
   color: var(--muted);
   font-size: 0.78rem;
 }
+
+/* Plusieurs jeux au centre : barre sous le champ Jeu (jeux épinglés au centre, bascule ET / Moyenne). */
+#centers-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 2px 0 8px;
+  font-size: 0.8rem;
+}
+#centers-bar[hidden] {
+  display: none;
+}
+#centers-bar .cb-title {
+  color: var(--muted);
+}
+#centers-bar .center-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  cursor: default;
+}
+#centers-bar .cb-x {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+#centers-bar .seg {
+  margin-left: auto;
+}
+.center-btns button + button {
+  margin-left: 6px;
+}
