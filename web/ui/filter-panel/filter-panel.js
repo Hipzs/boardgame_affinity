@@ -20,6 +20,8 @@ const NUM_INPUT = {
   yMax: "y-max",
   rkMin: "rk-min",
   rkMax: "rk-max",
+  vMin: "v-min",
+  vMax: "v-max",
 };
 
 /**
@@ -52,6 +54,7 @@ export function createFilterPanel(mount, cfg) {
     $("#f-kw").value = F.kwText;
     for (const k of NUM_KEYS) $(`#${NUM_INPUT[k]}`).value = F.nums[k] ?? "";
   }
+  writeInputs(); // valeurs par défaut (Nombre d'avis)
   /** @type {any} */ let timer;
   for (const id of ["f-kw", ...Object.values(NUM_INPUT)]) {
     $(`#${id}`).addEventListener("input", () => {

@@ -1,7 +1,7 @@
 /* Overlay des filtres actifs (survol du mot « Filtres »). */
 import { TAG_KEYS } from "../../lib/dataset.js";
 import { $, escapeHtml, fr } from "../../ui/html.js";
-import { RATE_NAMES } from "../../lib/filters.js";
+import { RATE_NAMES, votesActive } from "../../lib/filters.js";
 
 export function install(app) {
   const { D, N, ATTRS, ATTR_KEYS, sigInt, sigActive, state, FS } = app;
@@ -45,6 +45,11 @@ export function install(app) {
       add("Filtres", `Année : ${span(F.nums.yMin, F.nums.yMax)}`, clearIds("y-min", "y-max"));
     if (F.nums.rkMin !== null || F.nums.rkMax !== null)
       add("Filtres", `Rang BGG : ${span(F.nums.rkMin, F.nums.rkMax)}`, clearIds("rk-min", "rk-max"));
+    if (votesActive(F))
+      add("Filtres", `Avis : ${span(F.nums.vMin, F.nums.vMax)}`, () => {
+        $("#v-min").value = FS.numDef.vMin ?? ""; // retour à la valeur par défaut
+        $("#v-max").value = "";
+      });
     for (const [k, name] of Object.entries(RATE_NAMES)) {
       if (app.rateActive(k))
         add("Filtres", `${name} : ${fr(FS.rate[k].lo.toFixed(1))} à ${fr(FS.rate[k].hi.toFixed(1))}`, () => {

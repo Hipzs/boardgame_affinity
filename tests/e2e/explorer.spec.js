@@ -46,12 +46,31 @@ test("recherche par mots-clés : « -dice » réduit le nombre de jeux qui passe
   }, before);
   expect(await count()).toBeLessThan(before);
   await expect(page.locator("#filter-count")).toHaveText("2");
-  await page.click("#reset"); // vide aussi le filtre des signaux : tous les jeux passent
+  await page.click("#reset"); // vide aussi le filtre des signaux : seuls les jeux de moins de 500 avis restent écartés
+  await page.waitForFunction(() => {
+    const m = (document.querySelector("#kd-msg")?.textContent || "").match(/(\d+) \/ (\d+) jeux passent/);
+    return m && +m[1] === +m[2] - 1;
+  });
+  await expect(page.locator("#v-min")).toHaveValue("500");
+  await expect(page.locator("#filter-count")).toHaveText("");
+  await page.fill("#v-min", ""); // champ vidé : tous les jeux
   await page.waitForFunction(() =>
     /(\d+) \/ \1 jeux passent/.test(document.querySelector("#kd-msg")?.textContent || ""),
   );
   await expect(page.locator("#f-kw")).toHaveValue("");
   await expect(page.locator("#filter-count")).toHaveText("");
+});
+
+test("nombre d'avis : 500 par défaut ; un petit jeu reste trouvable et ouvre au-dessous de 500", async ({ page }) => {
+  await expect(page.locator("#v-min")).toHaveValue("500");
+  await page.locator("#search").fill("boktor");
+  await page.locator("#search-list li").first().click();
+  await expect(page.locator("#details h2")).toHaveText("Boktor");
+  await page.fill("#v-min", "100");
+  await expect(page.locator("#filter-count")).toHaveText("2");
+  await page.reload();
+  await waitExplorer(page);
+  await expect(page.locator("#v-min")).toHaveValue("100"); // vue mémorisée
 });
 
 test("étiquette du jeu affiché ↔ filtre de gauche (mécanique, éditeur)", async ({ page }) => {

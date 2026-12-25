@@ -3,7 +3,7 @@
  *
  * Jeux gardés : Terraforming Mars et ses 12 voisins (cosinus IDF sur les mécaniques, comme la métrique de référence
  * de l'interface), les jeux des collections par défaut (web/default-collections.js), Pandemic et Catan (utilisés par les
- * tests), plus 3 cas limites (jeu sans carte, sans nombre de joueurs, sans extension). Les dictionnaires (mécaniques,
+ * tests), Boktor (moins de 500 avis), plus 3 cas limites (jeu sans carte, sans nombre de joueurs, sans extension). Les dictionnaires (mécaniques,
  * catégories, familles, auteurs, illustrateurs, éditeurs, extensions, mots) sont réduits aux étiquettes utilisées et les
  * indices remappés ; idf et npmi sont tronqués en conséquence. Le format reste exactement celui de export_web.py.
  *
@@ -34,7 +34,8 @@ const byId = new Map(N.map((g, i) => [g.id, i]));
 // --- Choix des jeux -------------------------------------------------------------------------------------------
 const TM = 167791,
   PANDEMIC = 30549,
-  CATAN = 13;
+  CATAN = 13,
+  SMALL = [443294]; // Boktor (185 avis)
 const defaults = [262712, 177736, 167791, 218074, 265017, 256960, 295770, 192135, 268201, 191189, 273703]; // default-collections.js
 const idf = D.idf.mech;
 const vec = (g) => {
@@ -49,15 +50,16 @@ const cos = (a, b) => {
 };
 const vTM = vec(N[byId.get(TM)]);
 const neighbours = N.map((g, i) => [i, cos(vTM, vec(g))])
-  .filter(([i]) => N[i].id !== TM)
+  .filter(([i]) => N[i].id !== TM && N[i].r >= 500)
   .sort((a, b) => b[1] - a[1])
   .slice(0, 12)
   .map(([i]) => N[i].id);
 const edge = (pred) => {
-  const g = N.find((x) => pred(x) && !keepIds.has(x.id));
+  const g = N.find((x) => x.r >= 500 && pred(x) && !keepIds.has(x.id));
   return g ? [g.id] : [];
 };
 const keepIds = new Set([TM, PANDEMIC, CATAN, ...defaults, ...neighbours]);
+for (const id of SMALL) keepIds.add(id); // moins de 500 avis : masqués par défaut dans l'explorateur
 for (const id of edge((g) => !g.xy)) keepIds.add(id); // sans carte
 for (const id of edge((g) => !g.p[0] || !g.p[1])) keepIds.add(id); // sans nombre de joueurs
 for (const id of edge((g) => g.x.length === 0 && g.f.length === 0)) keepIds.add(id); // sans extension ni famille

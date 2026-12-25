@@ -1,4 +1,5 @@
 /* Carte de chaleur des mécaniques : co-occurrences (web/lib/cooccurrence.js), ordre et groupes par classification. */
+import { MIN_VOTES } from "../../lib/filters.js";
 import { buildCooccurrence, cluster, lift, npmi, topTags } from "../../lib/cooccurrence.js";
 import { installHelp } from "../../ui/help-tooltip.js";
 import { $, escapeHtml as esc } from "../../ui/html.js";
@@ -24,7 +25,8 @@ export function startMechanics() {
   installHelp({ el: $("#help"), delay: 400 });
   const D = w.BGG_DATA;
   const names = /** @type {string[]} */ (D.dict.mech);
-  const co = buildCooccurrence(D.nodes, names.length);
+  const games = D.nodes.filter((/** @type {any} */ g) => g.r >= MIN_VOTES);
+  const co = buildCooccurrence(games, names.length);
   const nMax = Math.min(120, topTags(co.count, 1000, 2).length);
   $("#mh-n").max = String(nMax);
   const ui = { metric: "npmi", n: Math.min(40, nMax), min: 5, k: 6 };
@@ -91,7 +93,7 @@ export function startMechanics() {
     $("#mh-k-out").textContent = String(new Set(groups).size);
     $("#mh-metric-help").textContent = METRIC_HELP[/** @type {keyof typeof METRIC_HELP} */ (ui.metric)];
     $("#mh-stats").textContent =
-      `${n} mécaniques sur ${names.length} (les plus fréquentes), ${D.nodes.length} jeux. ` +
+      `${n} mécaniques sur ${names.length} (les plus fréquentes), ${games.length} jeux (≥ ${MIN_VOTES} avis). ` +
       `Cases claires : moins de ${ui.min} jeux en commun (valeur peu fiable).`;
     // Groupes : mécaniques de chaque groupe, de la plus fréquente à la moins fréquente.
     const byGroup = new Map();
@@ -134,7 +136,7 @@ export function startMechanics() {
   $("#mh-svg").addEventListener("click", (e) => {
     const c = cellAt(e);
     if (!c) return;
-    const hit = D.nodes.filter((/** @type {any} */ g) => g.m.includes(c.a) && g.m.includes(c.b)); // déjà triés par nombre d'avis
+    const hit = games.filter((/** @type {any} */ g) => g.m.includes(c.a) && g.m.includes(c.b)); // déjà triés par nombre d'avis
     $("#mh-detail").innerHTML =
       `<h2>${c.a === c.b ? esc(names[c.a]) : `${esc(names[c.a])} + ${esc(names[c.b])}`}</h2><p class="hint">${factText(c.a, c.b)}</p>` +
       `<ol class="sugg-list">${hit

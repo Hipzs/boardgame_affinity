@@ -4,6 +4,7 @@
  *
  *   kw / kwText     recherche par mots-clés (kw = mots normalisés, kwText = saisie brute)
  *   nums            joueurs, durée, âge max, année de publication : intervalles saisis (null = libre)
+ *                   vMin / vMax : nombre d'avis ; numDef = bornes par défaut (explorateur : vMin = MIN_VOTES)
  *   rate            notes BGG et bayésienne, poids : intervalle [lo, hi] (curseurs), inactif s'il couvre toute la plage
  *   req / ban       étiquettes indispensables / interdites par attribut (m, c, f, + d = mots de la description dans l'explorateur)
  *   modeReq         « and » (toutes) ou « or » (au moins une) pour les indispensables de chaque attribut
@@ -22,24 +23,28 @@ export const RATE_DEFAULTS = {
 export const RATE_KEYS = ["av", "b", "w"];
 /** @type {Record<string, string>} */
 export const RATE_NAMES = { av: "Note BGG", b: "Note bayésienne", w: "Poids" };
-export const NUM_KEYS = ["plMin", "plMax", "tMin", "tMax", "ageMax", "yMin", "yMax", "rkMin", "rkMax"];
+export const NUM_KEYS = ["plMin", "plMax", "tMin", "tMax", "ageMax", "yMin", "yMax", "rkMin", "rkMax", "vMin", "vMax"];
+/** Nombre d'avis minimal par défaut (explorateur, suggestions, page Mécaniques) et population de référence des centiles. */
+export const MIN_VOTES = 500;
 /** @param {string[]} keys */
 const sets = (keys) => Object.fromEntries(keys.map((k) => [k, new Set()]));
 
 /**
- * @param {{reqKeys?: string[], notTagKeys?: string[], sigFilter?: boolean}} [opts]
+ * @param {{reqKeys?: string[], notTagKeys?: string[], sigFilter?: boolean, numDef?: Record<string, number>}} [opts]
  * @returns {import("../types").FilterState}
  */
 export function createFilterState({
   reqKeys = ["m", "c", "f", "d"],
   notTagKeys = ["d", "ar", "pu"],
   sigFilter = false,
+  numDef = {},
 } = {}) {
   return {
     reqKeys,
     kw: /** @type {string[]} */ ([]),
     kwText: "",
-    nums: Object.fromEntries(NUM_KEYS.map((k) => [k, null])),
+    nums: Object.fromEntries(NUM_KEYS.map((k) => [k, numDef[k] ?? null])),
+    numDef,
     rate: Object.fromEntries(
       RATE_KEYS.map((k) => {
         const d = /** @type {Record<string, {min: number, max: number}>} */ (RATE_DEFAULTS)[k];
@@ -71,6 +76,11 @@ export const resetRate = (F, k) => {
   F.rate[k].lo = F.rate[k].min;
   F.rate[k].hi = F.rate[k].max;
 };
+
+/** Le jeu a-t-il un nombre d'avis dans l'intervalle ?  @param {{r: number}} g @param {FilterState} F */
+export const votesOk = (g, F) => g.r >= (F.nums.vMin ?? 0) && g.r <= (F.nums.vMax ?? Infinity);
+/** Filtre Nombre d'avis actif : il écarte des jeux et n'est pas à sa valeur par défaut.  @param {FilterState} F */
+export const votesActive = (F) => F.nums.vMax !== null || (!!F.nums.vMin && F.nums.vMin !== F.numDef.vMin);
 
 /**
  * Le jeu g (indice i) passe-t-il les filtres ?
@@ -118,6 +128,7 @@ export function passes(g, i, F, ctx) {
     if (!g.y || g.y < (n.yMin ?? -Infinity) || g.y > (n.yMax ?? Infinity)) return false;
   if (n.rkMin !== null || n.rkMax !== null)
     if (!g.rk || g.rk < (n.rkMin ?? -Infinity) || g.rk > (n.rkMax ?? Infinity)) return false;
+  if ((n.vMin !== null || n.vMax !== null) && !votesOk(g, F)) return false;
   return true;
 }
 
@@ -141,6 +152,7 @@ export function filterCount(F, { sigOn = false, sigActive = false, reqInCount = 
     Object.values(F.notTags).filter((s) => s.size).length +
     [n.plMin ?? n.plMax, n.tMin ?? n.tMax, n.ageMax, n.yMin ?? n.yMax, n.rkMin ?? n.rkMax].filter((x) => x !== null)
       .length +
+    (votesActive(F) ? 1 : 0) +
     (F.noFranchise ? 1 : 0) +
     (F.noReimpl ? 1 : 0) +
     (F.noExpLine ? 1 : 0) +
@@ -153,7 +165,7 @@ export function filterCount(F, { sigOn = false, sigActive = false, reqInCount = 
 /** « Réinitialiser » : tout sauf Garder / exclure (qui a son propre bouton « Effacer »).  @param {FilterState} F */
 export function resetFilters(F) {
   setKeywords(F, "");
-  for (const k of NUM_KEYS) F.nums[k] = null;
+  for (const k of NUM_KEYS) F.nums[k] = F.numDef[k] ?? null;
   for (const s of Object.values(F.tags)) s.clear();
   for (const s of Object.values(F.notTags)) s.clear();
   F.noFranchise = F.noReimpl = F.noExpLine = false;

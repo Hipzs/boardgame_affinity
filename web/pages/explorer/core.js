@@ -7,7 +7,7 @@ import { attrWeights as attrWeightsL, pairDetail as pairDetailL } from "../../li
 import { buildSignals, inInt as inIntL, SIG_DEFAULT, sigActive as sigActiveL } from "../../lib/signals.js";
 import { buildGemQ } from "../../lib/gems.js";
 import { createNeighborIndex } from "../../lib/neighbors.js";
-import { createFilterState } from "../../lib/filters.js";
+import { createFilterState, MIN_VOTES } from "../../lib/filters.js";
 import { EMOJI } from "../../emoji.js";
 import { $ } from "../../ui/html.js";
 import { installHelp } from "../../ui/help-tooltip.js";
@@ -73,7 +73,7 @@ export function createApp() {
     famCenter: "mean",
   };
   // Filtres (web/lib/filters.js) : état unique ; signaux filtrés par défaut (« Convoité, gardé »).
-  const FS = createFilterState({ reqKeys: ATTR_KEYS, notTagKeys: [], sigFilter: true });
+  const FS = createFilterState({ reqKeys: ATTR_KEYS, notTagKeys: [], sigFilter: true, numDef: { vMin: MIN_VOTES } });
   // Panneau Filtres : web/ui/filter-panel/ (balisage, curseurs de note, champs d'étiquettes, saisie anti-rebond).
   const attrWeights = () => attrWeightsL(ATTR_KEYS, state.wRaw);
   // Configuration du calcul : métrique, poids par attribut.

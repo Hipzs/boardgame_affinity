@@ -15,6 +15,8 @@ import {
   isIncluded,
   isExcluded,
   rateActive,
+  votesActive,
+  MIN_VOTES,
 } from "../../web/lib/filters.js";
 import { loadWorld } from "./helpers.js";
 
@@ -81,6 +83,21 @@ test("rang BGG : bornes incluses, jeu non classé refusé", () => {
   F.nums.rkMin = 50;
   assert.ok(!passes(G({ rk: 10 }), 0, F, ctxOf()));
   assert.equal(filterCount(F), 1);
+});
+test("nombre d'avis : bornes incluses ; défaut non compté, vidé = tous, Réinitialiser y revient", () => {
+  const F = createFilterState({ numDef: { vMin: MIN_VOTES } });
+  assert.ok(!passes(G({ r: 499 }), 0, F, ctxOf()) && passes(G({ r: 500 }), 0, F, ctxOf()));
+  assert.equal(filterCount(F), 0, "valeur par défaut : pas un filtre actif");
+  F.nums.vMin = 100;
+  assert.ok(passes(G({ r: 185 }), 0, F, ctxOf()) && votesActive(F));
+  assert.equal(filterCount(F), 1);
+  F.nums.vMin = null;
+  assert.ok(passes(G({ r: 1 }), 0, F, ctxOf()) && !votesActive(F));
+  F.nums.vMax = 1000;
+  assert.ok(!passes(G({ r: 1001 }), 0, F, ctxOf()) && votesActive(F));
+  resetFilters(F);
+  assert.deepEqual([F.nums.vMin, F.nums.vMax], [MIN_VOTES, null]);
+  assert.equal(F0().nums.vMin, null, "Mes collections : aucun minimum");
 });
 test("année de publication : bornes incluses, année inconnue refusée", () => {
   const F = F0();

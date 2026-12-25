@@ -1,6 +1,7 @@
 /* « 💡 Suggestions » d'une collection : jeux hors collection les plus proches de son profil (web/lib/suggest.js),
  * affichés dans la colonne de droite. Respecte les filtres de gauche. */
 import { buildAttrs } from "../../lib/attrs.js";
+import { MIN_VOTES } from "../../lib/filters.js";
 import { suggest } from "../../lib/suggest.js";
 import { $, escapeHtml as esc } from "../../ui/html.js";
 
@@ -27,7 +28,9 @@ export function install(app) {
     F.active = app.filterCount(F) > 0;
     const members = c.games.map((id) => idxOf.get(id)).filter((i) => i !== undefined);
     // Les jeux déjà dans mes autres collections restent proposables ; ceux de cette collection sont exclus par suggest().
-    const pass = Uint8Array.from(D.nodes, (g) => (app.passes(g, F) ? 1 : 0));
+    // Sans borne choisie sous « Nombre d'avis » : au moins MIN_VOTES avis, comme dans l'explorateur.
+    const vMin = F["v-min"] === null && F["v-max"] === null ? MIN_VOTES : 0;
+    const pass = Uint8Array.from(D.nodes, (g) => (g.r >= vMin && app.passes(g, F) ? 1 : 0));
     const rows = suggest({
       ATTRS: attrs.ATTRS,
       ATTR_KEYS: attrs.ATTR_KEYS,
@@ -39,7 +42,7 @@ export function install(app) {
     box.innerHTML = `
       <h2>💡 Suggestions <button type="button" class="cbtn" data-sugg-close title="Fermer">✕</button></h2>
       <p class="hint">Pour « ${esc(c.name)} » (${members.length} jeu${members.length > 1 ? "x" : ""}) : jeux hors de la collection
-        les plus proches de son profil moyen${F.active ? ", parmi ceux qui passent les filtres" : ""}.</p>
+        les plus proches de son profil moyen${F.active ? ", parmi ceux qui passent les filtres" : ""}${vMin ? ` (au moins ${vMin} avis ; réglable sous « Nombre d'avis »)` : ""}.</p>
       ${
         members.length
           ? `<ol class="sugg-list">${

@@ -1,7 +1,7 @@
 // @ts-check
 /* Lien de partage d'une vue de l'explorateur : l'état est sérialisé en JSON compact (valeurs par défaut omises),
  * encodé en base64 URL-safe et placé dans le hash : `#<id BGG>~<état>`. Le format `#<id>` seul reste valide. */
-import { serializeUI, deserializeUI } from "./ui-persistence.js";
+import { serializeUI, deserializeUI, NUM_IDS } from "./ui-persistence.js";
 import { KS, D_MAX } from "./bfs.js";
 import { METRIC_KEYS } from "./metrics.js";
 import { SIZE_MODES } from "./node-size.js";
@@ -60,7 +60,12 @@ export function encodeView({ state, sigInt, F, extraIds = [] }) {
   const fv = { ...f };
   for (const k of ["selected", "expanded", "showAll", "sort"]) delete fv[k];
   // Les valeurs par défaut des notes et des bornes numériques sont retirées par prune/filtrage.
-  fv.nums = Object.fromEntries(Object.entries(f.nums).filter(([, v]) => v !== ""));
+  // Borne à sa valeur par défaut : omise ; borne par défaut vidée (ex. Nombre d'avis) : « 0 » explicite.
+  fv.nums = Object.fromEntries(
+    Object.keys(F.nums)
+      .filter((k) => F.nums[k] !== (F.numDef[k] ?? null))
+      .map((k) => [NUM_IDS[k], String(F.nums[k] ?? 0)]),
+  );
   fv.rate = Object.fromEntries(Object.entries(f.rate).filter(([k, v]) => v[0] > F.rate[k].min || v[1] < F.rate[k].max));
   fv.modeReq = Object.fromEntries(Object.entries(f.modeReq).filter(([, v]) => v !== "and"));
   fv.modeTag = Object.fromEntries(Object.entries(f.modeTag).filter(([, v]) => v !== "or"));
@@ -155,11 +160,12 @@ export function decodeView(share, F) {
     }
   }
   // Filtres : remise à zéro puis application (deserializeUI ignore ce qui est invalide).
-  for (const k of Object.keys(F.nums)) F.nums[k] = null;
+  for (const k of Object.keys(F.nums)) F.nums[k] = F.numDef[k] ?? null;
   for (const k of Object.keys(F.rate)) [F.rate[k].lo, F.rate[k].hi] = [F.rate[k].min, F.rate[k].max];
   for (const m of Object.keys(F.modeReq)) F.modeReq[m] = "and";
   for (const m of Object.keys(F.modeTag)) F.modeTag[m] = "or";
   deserializeUI(F, { kw: "", ...(o.f && typeof o.f === "object" ? o.f : {}) }, { sorts: [], has: () => false });
+  for (const k of Object.keys(F.numDef)) if (F.nums[k] === 0) F.nums[k] = null;
   return {
     state: st,
     sigInt,

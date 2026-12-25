@@ -76,6 +76,8 @@ export interface FilterState {
   kw: string[];
   kwText: string;
   nums: Record<string, number | null>;
+  /** Bornes par défaut (absente = libre). */
+  numDef: Record<string, number>;
   rate: Record<string, { min: number; max: number; lo: number; hi: number }>;
   req: Record<string, Set<number>>;
   ban: Record<string, Set<number>>;

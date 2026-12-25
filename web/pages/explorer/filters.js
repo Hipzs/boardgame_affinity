@@ -35,6 +35,7 @@ export function install(app) {
   function applyFilters() {
     const F = readFilters();
     app.pass = computePass(N, F, passCtx());
+    app.drawSig(); // compteur des signaux : suit le filtre Nombre d'avis
     $("#filter-count").textContent =
       filterCount(F, { sigOn: state.signals, sigActive: sigActive("wish") || sigActive("trade") }) || "";
     $("#req-count").textContent = reqBanCount(F) || "";

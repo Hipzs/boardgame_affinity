@@ -59,8 +59,21 @@ export function install(app) {
   });
 
   $("#reset").addEventListener("click", () => {
-    for (const id of ["f-kw", "pl-min", "pl-max", "t-min", "t-max", "age-max", "y-min", "y-max", "rk-min", "rk-max"])
+    for (const id of [
+      "f-kw",
+      "pl-min",
+      "pl-max",
+      "t-min",
+      "t-max",
+      "age-max",
+      "y-min",
+      "y-max",
+      "rk-min",
+      "rk-max",
+      "v-max",
+    ])
       $(`#${id}`).value = "";
+    $("#v-min").value = FS.numDef.vMin ?? ""; // 500 avis par défaut
     for (const k of Object.keys(TAG_KEYS)) {
       FS.tags[k].clear();
       app.panel.tags.drawChips(k);

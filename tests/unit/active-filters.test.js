@@ -41,6 +41,15 @@ test("clear retire le filtre dans l'état", () => {
   assert.equal(F.nums.tMin, null);
   assert.ok(!F.noReimpl && !F.sigFilter);
 });
+test("nombre d'avis : absent à la valeur par défaut, retiré = retour au défaut", () => {
+  const F = createFilterState({ numDef: { vMin: 500 } });
+  assert.equal(activeFilters(F, base("explorer")).length, 0);
+  F.nums.vMin = 100;
+  const [x] = activeFilters(F, base("explorer"));
+  assert.equal(x.text, "Avis : ≥ 100");
+  x.clear(F);
+  assert.equal(F.nums.vMin, 500);
+});
 test("note : texte avec virgule décimale", () => {
   const F = createFilterState();
   F.rate.av.lo = 6.5;

@@ -2,7 +2,7 @@
 /* Liste des filtres actifs (overlay « Filtres ») : texte, groupe et fonction qui retire le filtre dans l'état.
  * Sans DOM : la page redessine ses champs après `clear(F)`. */
 import { TAG_KEYS, TAG_NAMES } from "./dataset.js";
-import { rateActive, resetRate, RATE_NAMES } from "./filters.js";
+import { rateActive, resetRate, votesActive, RATE_NAMES } from "./filters.js";
 
 /** @param {unknown} x */
 export const fr = (x) => String(x).replace(".", ",");
@@ -67,6 +67,8 @@ export function activeFilters(F, ctx) {
   if (n.yMin !== null || n.yMax !== null) add("Filtres", `Année : ${span(n.yMin, n.yMax)}`, clearNums("yMin", "yMax"));
   if (n.rkMin !== null || n.rkMax !== null)
     add("Filtres", `Rang BGG : ${span(n.rkMin, n.rkMax)}`, clearNums("rkMin", "rkMax"));
+  if (votesActive(F))
+    add("Filtres", `Avis : ${span(n.vMin, n.vMax)}`, () => ((n.vMin = F.numDef.vMin ?? null), (n.vMax = null)));
   if (explorer) {
     for (const [k, name] of Object.entries(RATE_NAMES)) {
       if (rateActive(F, k))

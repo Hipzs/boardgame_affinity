@@ -57,7 +57,7 @@ def main():
     ap.add_argument("a", type=Path)
     ap.add_argument("b", type=Path)
     ap.add_argument("--k", type=int, default=15)
-    ap.add_argument("--min-ratings", type=int, default=500)
+    ap.add_argument("--min-ratings", type=int, default=100)
     a = ap.parse_args()
     keep, build = build_map.load_games(a.min_ratings)
     maps = [load_map(p) for p in (a.a, a.b)]

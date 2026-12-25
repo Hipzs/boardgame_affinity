@@ -22,7 +22,7 @@ un fichier .json lu par fetch() ne charge pas depuis file://.
 Poids (complexité) : fourni par fetch_bgg.py (absent du dump TidyTuesday 2022). Si data/raw/weights.csv existe (colonnes id, weight),
 il est fusionné ; sinon w = null et le filtre de poids est désactivé dans l'interface.
 
-Usage : python3 src/export_web.py [--min-ratings 500]
+Usage : python3 src/export_web.py [--min-ratings 100]
 """
 import argparse
 import ast
@@ -220,7 +220,7 @@ def excerpt(text, n=EXCERPT_CHARS):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--min-ratings", type=int, default=500)
+    ap.add_argument("--min-ratings", type=int, default=100)
     a = ap.parse_args()
 
     d = pd.read_csv(RAW / "details.csv")
@@ -236,7 +236,7 @@ def main():
     spath = RAW / "SOURCE.txt"  # écrit par fetch_bgg.py ; absent = dump TidyTuesday
     source = spath.read_text().strip() if spath.exists() else "BGG via TidyTuesday 2022-01-25"
 
-    # Titres traduits (alternate names BGG, fetch_bgg.py --names 500), pour la recherche ; facultatif.
+    # Titres traduits (alternate names BGG, fetch_bgg.py --names 100), pour la recherche ; facultatif.
     npath = RAW / "names.csv"
     alt_names = {}
     if npath.exists():

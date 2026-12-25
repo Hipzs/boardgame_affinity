@@ -1,9 +1,10 @@
 /* Vue carte 2D (t-SNE), centres des thèmes, bascule graphe / carte, mise en évidence. */
 import { createCenters } from "../../lib/map-centers.js";
+import { votesOk } from "../../lib/filters.js";
 import { $, escapeHtml } from "../../ui/html.js";
 
 export function install(app) {
-  const { D, hideHelp, N, depthColor, ATTRS, EMO, NON_THEMATIC, markTrade, state, attrWeights, key } = app;
+  const { D, hideHelp, N, depthColor, ATTRS, EMO, NON_THEMATIC, markTrade, state, FS, attrWeights, key } = app;
   Object.assign(app, { drawMap, setView, focusMap, highlight }); // fonctions : disponibles dès le début (hissées)
   // --- Vue carte 2D (coordonnées de src/build_map.py) ------------------------------------------
   const msvg = d3.select("#map");
@@ -90,7 +91,11 @@ export function install(app) {
     const ptFill = (i) => (state.fill === "av" ? app.ratingColor(N[i].av) : "var(--d4)");
     mPts
       .selectAll("circle")
-      .data(onMap, (i) => i)
+      // Jeux écartés par le nombre d'avis : pas dessinés (les autres filtres estompent seulement).
+      .data(
+        onMap.filter((i) => votesOk(N[i], FS)),
+        (i) => i,
+      )
       .join("circle")
       .attr("class", (i) => `pt${app.pass[i] ? "" : " out"}`)
       .call((sel) =>

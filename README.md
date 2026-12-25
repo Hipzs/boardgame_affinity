@@ -4,7 +4,7 @@ Interface web d'exploration de jeux de société par ressemblance : graphe des p
 
 - **Attributs** comparés : mécaniques, thème (catégories BGG), familles fines, description (mots-clés TF-IDF).
 - **Métriques** : cosinus IDF, Jaccard, recouvrement, cosinus souple (co-occurrences NPMI).
-- **Filtres** : garder / exclure des étiquettes, famille, auteur, illustrateur, éditeur, joueurs, durée, âge, notes, franchise, réimplémentations, convoitise et revente (intervalles de centiles).
+- **Filtres** : garder / exclure des étiquettes, famille, auteur, illustrateur, éditeur, joueurs, durée, âge, notes, nombre d'avis (500 au moins par défaut, données dès 100 avis), franchise, réimplémentations, convoitise et revente (intervalles de centiles).
 - **Vues** : graphe (parcours en largeur des k plus proches voisins), une carte t-SNE par attribut seul (mécaniques, thème, familles, description), comparateur d'accord entre métriques et attributs, mode « pépites cachées ».
 
 ## Essayer en ligne
@@ -25,7 +25,7 @@ Il garde les jeux de base d'au moins 30 avis, écrit `details.csv`, `ratings.csv
 ```bash
 python3 src/fetch_bgg.py           # données BGG à jour via l'API XML (jeton requis, ≈ 1 h 30) -> data/raw/
 python3 src/build_matrix.py        # matrice jeux x mécaniques -> data/processed/
-python3 src/build_map.py           # 4 cartes 2D t-SNE, une par attribut (≈ 1 min) -> data/processed/map_xy.csv
+python3 src/build_map.py           # 4 cartes 2D t-SNE, une par attribut (≈ 3 min, ≈ 8 Go de RAM) -> data/processed/map_xy.csv
 python3 src/export_web.py          # attributs, NPMI, descriptions -> web/data/games.js
 ```
 

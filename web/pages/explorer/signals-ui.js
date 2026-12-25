@@ -1,6 +1,7 @@
 /* Signaux (convoitise, revente) : intervalles de centiles, préréglages, marquage. */
 import { createBandDrag } from "../../ui/dual-range.js";
 import { $, escapeHtml } from "../../ui/html.js";
+import { votesOk } from "../../lib/filters.js";
 import { FILL_MODES, FILL_INFO } from "../../lib/thumb.js";
 
 export function install(app) {
@@ -27,7 +28,7 @@ export function install(app) {
       box.classList.toggle("inactive", !sigActive(k));
     }
     const n = (f) => N.reduce((a, _, i) => a + (f(i) ? 1 : 0), 0);
-    const both = n((i) => ["wish", "trade"].every((k) => !sigActive(k) || inInt(k, i)));
+    const both = n((i) => votesOk(N[i], FS) && ["wish", "trade"].every((k) => !sigActive(k) || inInt(k, i)));
     $("#sig-count").textContent =
       sigActive("wish") || sigActive("trade")
         ? `${both} jeux dans les intervalles actifs`

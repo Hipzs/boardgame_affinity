@@ -276,6 +276,8 @@ export function install(app) {
       add("Filtres", `Année : ${span(F["y-min"], F["y-max"])}`, clearIds("y-min", "y-max"));
     if (F["rk-min"] !== null || F["rk-max"] !== null)
       add("Filtres", `Rang BGG : ${span(F["rk-min"], F["rk-max"])}`, clearIds("rk-min", "rk-max"));
+    if (F["v-min"] !== null || F["v-max"] !== null)
+      add("Filtres", `Avis : ${span(F["v-min"], F["v-max"])}`, clearIds("v-min", "v-max"));
     for (const k of Object.keys(TAG_KEYS))
       for (const t of tags[k])
         add(

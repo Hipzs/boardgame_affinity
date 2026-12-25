@@ -1,6 +1,6 @@
 {
  "defaults": {
-  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -40,7 +40,7 @@
   ]
  },
  "cross": {
-  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre, 0 liens croisés · 2 / 27 jeux passent les filtres",
+  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre, 0 liens croisés · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -80,7 +80,7 @@
   ]
  },
  "emoji": {
-  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -120,7 +120,7 @@
   ]
  },
  "rating": {
-  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -160,7 +160,7 @@
   ]
  },
  "jaccard": {
-  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "2 / 30 jeux affichés (max 300), 2 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -200,7 +200,7 @@
   ]
  },
  "themeOnly": {
-  "kd": "1 / 30 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 30 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -236,7 +236,7 @@
   ]
  },
  "depth1": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -272,7 +272,7 @@
   ]
  },
  "map": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -314,7 +314,7 @@
   ]
  },
  "mapSel0": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -356,7 +356,7 @@
   ]
  },
  "mapSel1": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -398,7 +398,7 @@
   ]
  },
  "mapSel2": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -440,7 +440,7 @@
   ]
  },
  "mapSel3": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -482,7 +482,7 @@
   ]
  },
  "mapSel4": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -524,7 +524,7 @@
   ]
  },
  "themes": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -547,7 +547,7 @@
    ]
   },
   "map": {
-   "points": 61,
+   "points": 62,
    "msg": "",
    "buttons": [
     "Auto",
@@ -566,7 +566,7 @@
   ]
  },
  "themesPeak": {
-  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "1 / 5 jeux affichés (max 300), 1 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -589,7 +589,7 @@
    ]
   },
   "map": {
-   "points": 61,
+   "points": 62,
    "msg": "",
    "buttons": [
     "Auto",
@@ -608,7 +608,7 @@
   ]
  },
  "pandemic": {
-  "kd": "2 / 5 jeux affichés (max 300), 2 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "2 / 5 jeux affichés (max 300), 2 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -654,7 +654,7 @@
   ]
  },
  "neighbourDetails": {
-  "kd": "2 / 5 jeux affichés (max 300), 2 liens d'arbre · 2 / 27 jeux passent les filtres",
+  "kd": "2 / 5 jeux affichés (max 300), 2 liens d'arbre · 2 / 28 jeux passent les filtres",
   "search": "",
   "filters": [
    "1",
@@ -699,6 +699,6 @@
    "Familles de mécaniques🃏Cartes🎒Construction de deck / sac🎲Dés et hasard👷Placement d'ouvriers⚙️Sélection d'actions🔨Enchères💰Économie et marché🧩Placement et motifs🗺️Contrôle de territoire🚶Déplacement🛤️Réseaux et livraison🤝Coopération🎭Bluff et information cachée⚔️Conflit direct🗳️Négociation et vote📖Récit et campagne🦸Asymétrie🏆Score et fin de partie🔬Progression et simulation⏱️Temps réel, adresse, party🔄Ordre du tour👤SoloThèmes🃏Card Game🧙Fantasy💰Economic🥊Fighting🚀Science Fiction⚔️Wargame🎲Dice🎉Party Game🧭Adventure🐾Animals🏰Medieval🗺️Exploration🔍Deduction🎭Bluffing🗿Miniatures♟️Abstract Strategy🏙️City Building😂Humor🏛️Ancient👻Horror🧒Children's Game🧩Puzzle⏱️Real-time🚩Territory Building🎬Movies / TV / Radio theme⚓Nautical🤝Negotiation🤹Action / Dexterity🏺Civilization🗳️Political📖Novel-based🚚Transportation🏭Industry / Manufacturing🚂Trains🔱Mythology🎨Renaissance🌾Farming🪐Space Exploration🕵️Murder / Mystery🏁Racing🎮Video Game Theme🦜Pirates🖨️Print & Play🔤Word Game🎓Educational💎Collectible Components🌱Environmental⚽Sports💥Comic Book / Strip🕶️Spies / Secret Agents🧟Zombies🤠American West🧠Memory❓Trivia🧳Travel🦖Prehistoric🛩️Aviation / Flight🔢Number➗Math🙏Religious🌀Maze🔌Electronic🎩Mafia🩺Medical🐪Arabian🔞Mature / Adult🎵Music📚Book⚙️Game System➕Expansion for Base-game (+2)🪖World War I (+4)🎖️Napoleonic (+7)"
   ]
  },
- "filterPop": "FiltresSignaux : convoitise c80–c100, revente c0–c30✕2 / 27 jeux passent les filtres. Les voisins sont cherchés parmi eux ; le jeu choisi reste toujours affiché (contour pointillé s'il ne passe pas).",
+ "filterPop": "FiltresSignaux : convoitise c80–c100, revente c0–c30✕2 / 28 jeux passent les filtres. Les voisins sont cherchés parmi eux ; le jeu choisi reste toujours affiché (contour pointillé s'il ne passe pas).",
  "exportPop": "3 jeux dans le graphe (1 pas encore dans mes jeux) Choisir dans le graphe Nouveaux jeux (à ranger) Dans une collectionBest_template +22Test_template +2 Nouvelle collection Créer Jeu choisi et tous ses voisins affichés. Les jeux déjà présents ne sont pas dupliqués."
 }

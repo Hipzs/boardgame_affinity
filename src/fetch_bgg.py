@@ -19,7 +19,7 @@ Il n'est jamais affiché.
 Reprise : chaque lot reçu est ajouté à data/raw/bgg_api/items.jsonl ; relancer le script reprend où il
 s'est arrêté. --build-only reconstruit les CSV depuis ce cache sans rien télécharger.
 
-Noms traduits (recherche par titre français, etc.) : --names 500 -> data/raw/names.csv (jeux d'au moins 500 avis).
+Noms traduits (recherche par titre français, etc.) : --names 100 -> data/raw/names.csv (jeux d'au moins 100 avis).
 
 Usage : python3 src/fetch_bgg.py [--min-ratings 30] [--delay 5] [--limit N] [--build-only] [--names MIN]
 Données BGG : usage non commercial, citer BoardGameGeek comme source.

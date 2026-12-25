@@ -101,6 +101,20 @@ test("décoder remet à zéro les filtres précédents", () => {
   assert.equal(F.nums.tMax, null);
 });
 
+test("nombre d'avis : défaut omis (anciens liens compris), valeur choisie et champ vidé conservés", () => {
+  const mk = () => createFilterState({ numDef: { vMin: 500 }, sigFilter: true });
+  const trip = (/** @type {number | null} */ v) => {
+    const F = mk();
+    F.nums.vMin = v;
+    const G = mk();
+    decodeView(encodeView({ state: mkState(), sigInt: SIG, F }), G);
+    return G.nums.vMin;
+  };
+  assert.deepEqual([500, 100, null].map(trip), [500, 100, null]);
+  const old = mk();
+  decodeView(btoa(JSON.stringify({ k: 5 })), old);
+  assert.equal(old.nums.vMin, 500);
+});
 test("plusieurs jeux au centre : identifiants et combinaison conservés ; par défaut aucun, ET", () => {
   const st = { ...mkState(), agg: "mean" };
   const r = decodeView(encodeView({ state: st, sigInt: SIG, F: mkF(), extraIds: [342942, 379761] }), mkF());

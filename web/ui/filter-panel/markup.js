@@ -58,6 +58,11 @@ const RANGES = `
   <span class="rl">Rang BGG</span>
   <input id="rk-min" type="number" min="1" step="1" placeholder="de"> –
   <input id="rk-max" type="number" min="1" step="1" placeholder="à">
+</div>
+<div class="range" id="votes-row" data-help="Nombre d'avis (notes données par les joueurs sur BGG), bornes incluses. Peu d'avis : note, poids et étiquettes moins fiables. Dans l'explorateur, 500 par défaut ; vide ou plus bas : ouvre aux petits jeux.">
+  <span class="rl">Nombre d'avis</span>
+  <input id="v-min" type="number" min="0" step="50" placeholder="de"> –
+  <input id="v-max" type="number" min="0" step="50" placeholder="à">
 </div>`;
 
 /** @type {[string, string, string, string, string][]} */

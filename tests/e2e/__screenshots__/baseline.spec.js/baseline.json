@@ -1,6 +1,6 @@
 {
  "defaults": {
-  "kd": "22 / 30 jeux affichés (max 300), 22 liens d'arbre · 630 / 7169 jeux passent les filtres",
+  "kd": "22 / 30 jeux affichés (max 300), 22 liens d'arbre · 630 / 18331 jeux passent les filtres",
   "filterCount": "1",
   "sigCount": "630 jeux dans les intervalles actifs",
   "weights": "Mécaniques 100 %Thème 0 %Familles fines 0 %Description 0 %",
@@ -14,7 +14,7 @@
   ]
  },
  "gemsOff": {
-  "kd": "19 / 30 jeux affichés (max 300), 19 liens d'arbre · 630 / 7169 jeux passent les filtres",
+  "kd": "19 / 30 jeux affichés (max 300), 19 liens d'arbre · 630 / 18331 jeux passent les filtres",
   "filterCount": "1",
   "sigCount": "630 jeux dans les intervalles actifs",
   "weights": "Mécaniques 100 %Thème 0 %Familles fines 0 %Description 0 %",
@@ -28,7 +28,7 @@
   ]
  },
  "soft": {
-  "kd": "18 / 30 jeux affichés (max 300), 18 liens d'arbre · 630 / 7169 jeux passent les filtres",
+  "kd": "18 / 30 jeux affichés (max 300), 18 liens d'arbre · 630 / 18331 jeux passent les filtres",
   "filterCount": "1",
   "sigCount": "630 jeux dans les intervalles actifs",
   "weights": "Mécaniques 100 %Thème 0 %Familles fines 0 %Description 0 %",
@@ -42,7 +42,7 @@
   ]
  },
  "pandemic": {
-  "kd": "25 / 30 jeux affichés (max 300), 25 liens d'arbre · 630 / 7169 jeux passent les filtres",
+  "kd": "25 / 30 jeux affichés (max 300), 25 liens d'arbre · 630 / 18331 jeux passent les filtres",
   "filterCount": "1",
   "sigCount": "630 jeux dans les intervalles actifs",
   "weights": "Mécaniques 100 %Thème 0 %Familles fines 0 %Description 0 %",

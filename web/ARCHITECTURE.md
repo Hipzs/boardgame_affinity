@@ -78,6 +78,7 @@ module précédent qu'au moment d'un événement, jamais pendant l'installation.
 - localStorage : `bga.collections.v2` (migration depuis `bga.collection.v1`), `bga.collections.ui.v1`, `bga.reqsec.<sec>`.
 - URL : `#<id BGG>` recentre l'explorateur ; `#<id>~<état>` (bouton « Lien 🔗 ») applique en plus les réglages et filtres (`lib/share-link.js`, tolérant : champs invalides ignorés). Une seule fenêtre : liens internes sans `target` ; vue de l'explorateur mémorisée pour l'onglet dans `sessionStorage` `bga.explorer.view.v1` (`<id>~<état>`, encodage de `lib/share-link.js`), restaurée au retour (un `#id` dans l'adresse garde la priorité pour le jeu, un `#id~état` pour tout).
 - Export JSON v2 : `{version: 2, games: [{id, added}], collections: [{cid, name, color, created, games}]}`.
+- Données dès 100 avis (`meta.min_ratings`) ; `MIN_VOTES` = 500 (`lib/filters.js`) : minimum par défaut de l'explorateur (`numDef`), des suggestions et de la page Mécaniques, et population de référence des centiles (signaux, pépites). Ainsi, ajouter des petits jeux ne change pas la vue par défaut.
 - Collections par défaut : semées au tout premier chargement seulement.
 
 ## Recettes

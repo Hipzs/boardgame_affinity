@@ -1,8 +1,9 @@
 // @ts-check
 /** @import { Game } from "../types" */
+import { MIN_VOTES } from "./filters.js";
 /* Signaux par jeu : convoitise et revente.
  * Log-ratios lissés (+1) des collections BGG : convoitise = ln((souhaits+1)/(possédés+1)), revente = ln((à échanger+1)/(possédés+1)).
- * Chaque jeu reçoit son centile (0–100) parmi les jeux de l'interface ; l'utilisateur choisit un intervalle de centiles par signal. */
+ * Chaque jeu reçoit son centile (0–100) parmi les jeux d'au moins MIN_VOTES avis (référence fixe) ; l'utilisateur choisit un intervalle de centiles par signal. */
 
 /**
  * Premier indice i tel que q[i] ≥ v (q trié croissant) ; équivalent de d3.bisectLeft.
@@ -25,6 +26,7 @@ export const SIG_DEFAULT = { wish: [80, 100], trade: [0, 30] }; // « Convoité,
 
 /** @param {Game[]} N */
 export function buildSignals(N) {
+  const ref = N.filter((g) => g.r >= MIN_VOTES).length > 1; // sinon : tous les jeux
   /** @type {Record<string, any>} */
   const BEH = {};
   /** @type {[string, (g: any) => number][]} */
@@ -34,9 +36,14 @@ export function buildSignals(N) {
   ];
   for (const [key, f] of defs) {
     const x = Float64Array.from(N, f);
-    const q = Float64Array.from(x).sort();
+    const q = x.filter((_, i) => !ref || N[i].r >= MIN_VOTES).sort();
     const at = (/** @type {number} */ p) => q[Math.floor(p * (q.length - 1))];
-    BEH[key] = { x, median: at(0.5), at, rank: (/** @type {number} */ v) => bisectLeft(q, v) / (q.length - 1) };
+    BEH[key] = {
+      x,
+      median: at(0.5),
+      at,
+      rank: (/** @type {number} */ v) => Math.min(1, bisectLeft(q, v) / (q.length - 1)),
+    };
   }
   for (const key of ["wish", "trade"])
     BEH[key].pct = Float64Array.from(BEH[key].x, (/** @type {number} */ v) => 100 * BEH[key].rank(v));

@@ -13,7 +13,7 @@ la transition animée entre deux cartes tournoierait).
 
 Sortie : data/processed/map_xy.csv (id, x0, y0, x1, y1, …) dans [-1, 1] environ, et map_xy.method
 (ligne 1 : méthode, ligne 2 : clés des attributs dans l'ordre des colonnes, ex. m,c,f,d).
-Usage : python3 src/build_map.py [--attrs m,c,f,d] [--min-ratings 500] [--method auto|umap|tsne] [--out-dir DIR]
+Usage : python3 src/build_map.py [--attrs m,c,f,d] [--min-ratings 100] [--method auto|umap|tsne] [--out-dir DIR]
 (--out-dir : écrit ailleurs que dans data/processed, pour comparer les méthodes sans écraser la carte utilisée ;
  comparaison chiffrée : src/compare_maps.py)
 """
@@ -110,7 +110,7 @@ def cosine_distance(X):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--attrs", default="m,c,f,d", help="attributs (m, c, f, d) ; une carte par attribut")
-    ap.add_argument("--min-ratings", type=int, default=500)
+    ap.add_argument("--min-ratings", type=int, default=100)
     ap.add_argument("--method", default="auto", choices=["auto", "umap", "tsne"])
     ap.add_argument("--umap-neighbors", type=int, default=15, help="UMAP : n_neighbors (grand = structure globale)")
     ap.add_argument("--umap-min-dist", type=float, default=0.1, help="UMAP : min_dist (grand = points moins serrés)")
@@ -130,7 +130,7 @@ def main():
     maps = {}
     for k in attrs:
         X = build[k]()
-        # Distance cosinus précalculée (dense 4672² ≈ 175 Mo) : évite de densifier X (vocabulaire des descriptions).
+        # Distance cosinus précalculée (dense 18 331² ≈ 2,7 Go ; pic ≈ 8 Go de RAM pour t-SNE) : évite de densifier X (vocabulaire des descriptions).
         Dm = cosine_distance(X)
         if method == "umap":
             import umap
